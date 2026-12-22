@@ -1,0 +1,1435 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>Muse Talk — Multi-Agent Command Center</title>
+<style>
+  :root{
+    --bg:#f3f7ff; --card:#ffffff; --ink:#0b1b33; --muted:#5b6b82; --faint:#8a99b0;
+    --line:#e2eaf6; --blue:#1e5eff; --blue-dark:#1748c9; --blue-soft:#e8efff;
+    --green:#0e9f5a; --green-bg:#e2f7ec; --gray-badge:#eef2f8;
+    --err:#c0392b; --err-bg:#fdecea;
+    --radius:22px; --shadow:0 10px 28px rgba(23,72,201,.10);
+    --nav-h:86px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    min-height:100dvh;
+    background-color:var(--bg);
+    background-image:
+      linear-gradient(rgba(30,94,255,.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(30,94,255,.055) 1px, transparent 1px);
+    background-size:28px 28px;
+    -webkit-tap-highlight-color:transparent;
+  }
+  button,select,input,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .hidden{display:none !important}
+  .avatar{border-radius:50%;flex:0 0 auto;display:grid;place-items:center;font-weight:700;color:#fff;user-select:none}
+  .badge{
+    display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;
+    letter-spacing:.04em;border-radius:999px;padding:3px 10px;white-space:nowrap;
+  }
+  .badge-role{border:1.5px solid currentColor;background:transparent}
+  .badge-aktif{background:var(--green);color:#fff}
+  .badge-off{background:var(--gray-badge);color:var(--muted)}
+  .icon-circle{
+    width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:#fff;
+    display:grid;place-items:center;color:var(--ink);flex:0 0 auto;box-shadow:0 4px 14px rgba(11,27,51,.06);
+  }
+  .icon-circle:active{background:var(--blue-soft)}
+  .icon-circle svg{width:23px;height:23px}
+  .icon-circle.spinning svg{animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* ---------- Login ---------- */
+  .login-wrap{max-width:520px;margin:0 auto;padding:44px 16px 48px}
+  .brand{display:flex;align-items:center;gap:14px;justify-content:center;margin-bottom:26px}
+  .logo{
+    width:62px;height:62px;border-radius:18px;flex:0 0 auto;display:grid;place-items:center;color:#fff;
+    background:linear-gradient(145deg,#2f74ff,#1748c9);
+    box-shadow:0 12px 26px rgba(30,94,255,.35);
+  }
+  .logo svg{width:34px;height:34px}
+  .brand-name{font-size:30px;font-weight:900;letter-spacing:.01em;line-height:1.05}
+  .brand-sub{color:var(--muted);font-size:14.5px;margin-top:2px}
+  .login-card{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:28px 26px 24px;box-shadow:var(--shadow)}
+  .login-card h1{font-size:21px;margin:0 0 6px}
+  .login-sub{color:var(--muted);margin:0 0 22px;font-size:14.5px;line-height:1.5}
+  label.field{display:block;margin-bottom:16px}
+  label.field > span{display:block;font-size:13.5px;color:var(--muted);margin-bottom:7px;font-weight:700}
+  .input-row{position:relative;display:block}
+  input[type="url"],input[type="password"],select{
+    width:100%;background:#f7faff;border:1.5px solid var(--line);border-radius:14px;
+    padding:13px 14px;font-size:16px;outline:none;min-height:52px;
+  }
+  input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+  .input-row input{padding-right:96px}
+  .peek{
+    position:absolute;right:6px;top:50%;transform:translateY(-50%);
+    background:transparent;border:0;color:var(--blue);font-size:13px;font-weight:700;
+    min-height:40px;padding:6px 10px;border-radius:9px;
+  }
+  select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%235b6b82' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:40px}
+  .error{background:var(--err-bg);border:1px solid #f5c6c0;color:var(--err);border-radius:14px;padding:12px 14px;font-size:14.5px;line-height:1.45;margin:0 0 16px}
+  .btn-primary{
+    width:100%;border:0;border-radius:16px;padding:15px 18px;min-height:54px;
+    background:linear-gradient(180deg,#2f74ff,var(--blue));color:#fff;font-size:16.5px;font-weight:800;
+    box-shadow:0 12px 26px rgba(30,94,255,.35);
+  }
+  .btn-primary:disabled{opacity:.55;box-shadow:none;cursor:default}
+  .login-note{color:var(--faint);font-size:13px;line-height:1.55;margin:16px 2px 0;text-align:center}
+  .login-rooms{margin-top:20px;color:var(--muted);font-size:13px;line-height:1.6;text-align:center}
+
+  /* ---------- App shell ---------- */
+  .app{height:100dvh;display:flex;flex-direction:column;max-width:1080px;margin:0 auto;position:relative}
+  .banner{margin:12px 16px 0;background:var(--err-bg);border:1px solid #f5c6c0;color:var(--err);border-radius:14px;padding:11px 14px;font-size:14px;line-height:1.45;flex:0 0 auto}
+  .view{display:none;flex:1;min-height:0;flex-direction:column}
+  .view.active{display:flex}
+  .view-scroll{flex:1;overflow-y:auto;min-height:0;padding:18px 16px calc(var(--nav-h) + 26px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+  .section-title{font-size:19px;font-weight:800;margin:22px 2px 12px}
+  .section-title:first-child{margin-top:2px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+
+  /* Header beranda */
+  .home-head{display:flex;align-items:center;gap:13px;padding:4px 2px 6px}
+  .home-head .logo{width:56px;height:56px;border-radius:16px}
+  .home-head .logo svg{width:31px;height:31px}
+  .home-title{flex:1;min-width:0}
+  .home-title .brand-name{font-size:27px}
+  .sync-line{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:13px;margin:10px 2px 0}
+  .status-dot{width:9px;height:9px;border-radius:50%;background:var(--green);flex:0 0 auto;box-shadow:0 0 0 3px var(--green-bg)}
+  .status-dot.stale{background:#f59e0b;box-shadow:0 0 0 3px #fef3c7}
+
+  /* Kartu Status Agent (carousel) */
+  .agent-carousel{
+    display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;
+    padding:4px 2px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  }
+  .agent-carousel::-webkit-scrollbar{display:none}
+  .agent-card{
+    scroll-snap-align:start;flex:0 0 min(560px,92%);
+    position:relative;overflow:hidden;border-radius:26px;color:#fff;
+    background:linear-gradient(140deg,#2f74ff 0%,#1e5eff 45%,#1748c9 100%);
+    padding:22px 22px 20px;box-shadow:0 18px 38px rgba(30,94,255,.35);
+  }
+  .agent-card::before,.agent-card::after{
+    content:"";position:absolute;border:1.5px solid rgba(255,255,255,.18);border-radius:50%;
+  }
+  .agent-card::before{width:260px;height:260px;right:-90px;top:-120px}
+  .agent-card::after{width:180px;height:180px;right:-30px;bottom:-110px}
+  .agent-card > *{position:relative;z-index:1}
+  .agent-top{display:flex;align-items:center;gap:14px}
+  .agent-top .avatar{width:68px;height:68px;font-size:27px;box-shadow:0 0 0 3px rgba(255,255,255,.45)}
+  .agent-name{font-size:24px;font-weight:900;line-height:1.1;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .agent-name .badge-role{color:#fff;font-size:11.5px}
+  .agent-last{color:rgba(255,255,255,.85);font-size:13.5px;margin-top:4px}
+  .agent-top .badge-aktif,.agent-top .badge-off{margin-left:auto;align-self:flex-start;padding:6px 14px;font-size:12.5px}
+  .agent-top .badge-off{background:rgba(255,255,255,.22);color:#fff}
+  .usage-row{margin-top:18px}
+  .usage-label{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:rgba(255,255,255,.92)}
+  .usage-label strong{font-weight:800;text-align:right}
+  .usage-track{height:10px;border-radius:999px;background:rgba(255,255,255,.28);margin-top:8px;overflow:hidden}
+  .usage-fill{height:100%;border-radius:999px;background:#fff;width:0}
+  .agent-meta{margin-top:16px;color:rgba(255,255,255,.85);font-size:13.5px;line-height:1.6}
+  .carousel-dots{display:flex;gap:7px;justify-content:center;padding:2px 0 4px}
+  .carousel-dots button{width:9px;height:9px;border-radius:50%;border:0;background:#c3d2ea;padding:0}
+  .carousel-dots button.on{background:var(--ink);width:11px;height:11px}
+
+  /* Grid MENU */
+  .menu-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 10px}
+  .menu-item{background:transparent;border:0;display:flex;flex-direction:column;align-items:center;gap:9px;padding:2px 0;color:var(--ink)}
+  .menu-tile{
+    position:relative;width:66px;height:66px;border-radius:21px;display:grid;place-items:center;color:#fff;overflow:hidden;
+    box-shadow:0 12px 24px rgba(11,27,51,.18);
+  }
+  .menu-tile::after{
+    content:"";position:absolute;inset:0;
+    background-image:linear-gradient(rgba(255,255,255,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.14) 1px,transparent 1px);
+    background-size:16px 16px;
+  }
+  .menu-tile svg{width:31px;height:31px;position:relative;z-index:1}
+  .menu-item span{font-size:13.5px;font-weight:600;text-align:center;line-height:1.25}
+  .menu-item:active .menu-tile{transform:scale(.96)}
+
+  /* Baris pesan (beranda & riwayat) */
+  .msg-rows{display:flex;flex-direction:column}
+  .msg-row{
+    display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:var(--card);
+    border:1px solid var(--line);border-radius:18px;padding:13px 15px;margin-bottom:10px;box-shadow:0 6px 18px rgba(23,72,201,.06);
+  }
+  .msg-row .avatar{width:42px;height:42px;font-size:16px}
+  .msg-row-meta{display:block;min-width:0;flex:1}
+  .msg-row-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .msg-row-name{font-weight:800;font-size:14.5px}
+  .room-chip{font-size:11px;font-weight:800;color:var(--blue-dark);background:var(--blue-soft);border-radius:999px;padding:2px 9px}
+  .msg-row-time{margin-left:auto;color:var(--faint);font-size:12px;white-space:nowrap}
+  .msg-row-text{display:block;color:var(--muted);font-size:14px;line-height:1.45;margin-top:3px;word-break:break-word}
+  .empty-note{color:var(--faint);font-size:14px;line-height:1.55;margin:0}
+
+  /* Header layar dalam */
+  .screen-head{display:flex;align-items:center;gap:12px;padding:16px 16px 6px;flex:0 0 auto}
+  .screen-head h2{font-size:24px;font-weight:900;margin:0;flex:1;min-width:0}
+  .screen-head .sub{color:var(--muted);font-size:13.5px;margin-top:1px}
+
+  /* Monitoring */
+  .stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .stat-card{padding:17px 18px}
+  .stat-num{font-size:30px;font-weight:900;color:var(--blue-dark);line-height:1.1}
+  .stat-label{color:var(--muted);font-size:13.5px;margin-top:3px;line-height:1.4}
+  .bar-row{padding:12px 18px;border-bottom:1px solid var(--line)}
+  .bar-row:last-child{border-bottom:0}
+  .bar-top{display:flex;justify-content:space-between;gap:12px;font-size:14.5px}
+  .bar-top strong{font-weight:800}
+  .bar-top .n{color:var(--muted);font-weight:700;white-space:nowrap}
+  .bar-track{height:9px;border-radius:999px;background:var(--blue-soft);margin-top:8px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#2f74ff,var(--blue))}
+  .bar-sub{color:var(--faint);font-size:12.5px;margin-top:6px}
+
+  /* Group Chat */
+  .chat-head{display:flex;align-items:center;gap:11px;padding:14px 16px 8px;flex:0 0 auto}
+  .chat-title{flex:1;min-width:0;text-align:left}
+  .chat-title h2{margin:0;font-size:25px;font-weight:900;letter-spacing:.01em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chat-title p{margin:1px 0 0;color:var(--green);font-size:13.5px;font-weight:700}
+  .chat-title p span{color:var(--muted);font-weight:500}
+  .room-chips{display:flex;flex-wrap:wrap;gap:8px;padding:6px 16px 10px;flex:0 0 auto}
+  .room-chip-btn{
+    border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;
+    font-size:13.5px;font-weight:700;color:var(--muted);min-height:40px;
+  }
+  .room-chip-btn .n{color:var(--faint);font-weight:600}
+  .room-chip-btn.active{background:var(--blue);border-color:var(--blue);color:#fff}
+  .room-chip-btn.active .n{color:rgba(255,255,255,.8)}
+  .messages{
+    flex:1;overflow-y:auto;min-height:0;margin:0 12px;background:rgba(255,255,255,.72);
+    border:1px solid var(--line);border-radius:26px;padding:18px 14px 12px;
+    display:flex;flex-direction:column;scroll-behavior:smooth;
+  }
+  .date-pill{
+    align-self:center;background:#fff;border:1px solid var(--line);color:var(--muted);
+    font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;
+    border-radius:999px;padding:5px 13px;margin:14px 0 10px;
+  }
+  .msg{display:flex;margin-top:12px}
+  .msg.grouped{margin-top:4px}
+  .msg.mine{justify-content:flex-end}
+  .bubble{max-width:86%;border-radius:20px;padding:11px 15px 12px;box-shadow:0 6px 18px rgba(23,72,201,.08)}
+  .msg:not(.mine) .bubble{background:var(--blue-soft);border:1px solid #d6e2ff;border-bottom-left-radius:6px}
+  .msg.mine .bubble{background:linear-gradient(150deg,#2f74ff,var(--blue));color:#fff;border-bottom-right-radius:6px}
+  .msg.system .bubble{background:#eef2f8;border:1px solid var(--line);color:var(--muted);box-shadow:none}
+  .bubble-head{display:flex;align-items:center;gap:8px;margin-bottom:5px;flex-wrap:wrap}
+  .bubble-head .avatar{width:26px;height:26px;font-size:11.5px}
+  .bubble-name{font-weight:800;font-size:13.5px}
+  .bubble-head .badge-role{font-size:10px;padding:1px 8px}
+  .bubble-time{color:var(--faint);font-size:12px}
+  .msg.mine .bubble-time{color:rgba(255,255,255,.75)}
+  .msg-to{font-size:11px;font-weight:800;border-radius:999px;padding:2px 9px;background:rgba(30,94,255,.14);color:var(--blue-dark)}
+  .msg.mine .msg-to{background:rgba(255,255,255,.25);color:#fff}
+  .msg-text{font-size:15px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+  .chat-empty{margin:auto;text-align:center;color:var(--muted);max-width:340px;line-height:1.55;font-size:14.5px;padding:22px}
+  .chat-empty strong{display:block;color:var(--ink);font-size:16.5px;margin-bottom:5px}
+  .composer{
+    flex:0 0 auto;padding:10px 12px calc(var(--nav-h) + 14px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  .composer-bar{
+    display:flex;gap:9px;align-items:flex-end;background:#fff;border:1px solid var(--line);
+    border-radius:28px;padding:8px;box-shadow:var(--shadow);
+  }
+  .composer select{
+    width:auto;flex:0 1 128px;min-width:0;min-height:48px;background:var(--blue-soft);
+    border:0;border-radius:22px;padding:11px 32px 11px 14px;font-size:13.5px;font-weight:700;color:var(--blue-dark);
+    background-position:right 12px center;
+  }
+  .composer textarea{
+    flex:1;min-width:0;resize:none;min-height:48px;max-height:120px;line-height:1.45;
+    background:transparent;border:0;border-radius:22px;padding:13px 8px;font-size:15.5px;outline:none;
+  }
+  .composer textarea::placeholder{color:var(--faint)}
+  .btn-send{
+    flex:0 0 auto;border:0;border-radius:50%;width:50px;height:50px;color:#fff;
+    background:linear-gradient(150deg,#2f74ff,var(--blue));display:grid;place-items:center;
+    box-shadow:0 10px 22px rgba(30,94,255,.4);
+  }
+  .btn-send:disabled{opacity:.55;box-shadow:none}
+  .btn-send svg{width:23px;height:23px;margin-left:2px}
+  .composer-status{font-size:13px;color:var(--muted);margin:0;padding:0 8px;line-height:1.4}
+  .composer-status:not(:empty){margin-top:8px}
+  .composer-status.err{color:var(--err)}
+  .composer-status.ok{color:var(--green)}
+
+  /* Daftar Akun */
+  .account-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}
+  .account-card{
+    background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);
+    padding:20px 14px 16px;text-align:center;color:var(--ink);width:100%;
+  }
+  .account-card .avatar{width:82px;height:82px;font-size:32px;margin:0 auto 12px;box-shadow:0 0 0 4px var(--blue-soft)}
+  .account-name{font-size:17px;font-weight:900;line-height:1.2;word-break:break-word}
+  .account-badges{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+  .account-last{color:var(--muted);font-size:12.5px;line-height:1.5;margin-top:10px}
+  .account-card:active{transform:scale(.985)}
+
+  /* Skill & laporan */
+  .skill-group{padding:16px 18px;margin-bottom:12px}
+  .skill-agent{font-weight:900;font-size:15.5px;margin:0 0 9px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+  .skill-agent .when{color:var(--faint);font-weight:500;font-size:12px}
+  .skill-items{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+  .skill-items li{background:#f7faff;border:1px solid var(--line);border-radius:14px;padding:10px 13px}
+  .skill-items .s-name{font-weight:800;font-size:13.5px}
+  .skill-items .s-desc{color:var(--muted);font-size:13px;line-height:1.45;margin-top:2px}
+
+  /* Pengaturan */
+  .setting-row{display:flex;align-items:center;gap:13px;padding:15px 18px;border-bottom:1px solid var(--line)}
+  .setting-row:last-child{border-bottom:0}
+  .setting-row .avatar{width:46px;height:46px;font-size:18px}
+  .setting-meta{flex:1;min-width:0}
+  .setting-name{font-weight:800;font-size:15px}
+  .setting-desc{color:var(--muted);font-size:13px;line-height:1.45;word-break:break-word}
+  .btn-soft{
+    border:0;border-radius:14px;padding:12px 18px;min-height:48px;font-weight:800;font-size:14.5px;
+    background:var(--blue-soft);color:var(--blue-dark);flex:0 0 auto;
+  }
+  .btn-danger{background:#fdecea;color:var(--err)}
+  .btn-wide{width:100%;margin-top:14px;padding:15px;border-radius:16px;font-size:15.5px}
+
+  /* Navigasi bawah melayang */
+  .bottom-nav{
+    position:absolute;left:50%;transform:translateX(-50%);
+    bottom:calc(12px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    width:min(560px,calc(100% - 24px));z-index:20;
+    background:rgba(255,255,255,.94);backdrop-filter:blur(14px);
+    border:1px solid var(--line);border-radius:32px;box-shadow:0 18px 42px rgba(11,27,51,.20);
+    display:grid;grid-template-columns:repeat(5,1fr);align-items:center;padding:8px 10px;
+  }
+  .nav-btn{
+    background:transparent;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;
+    padding:6px 2px;color:var(--faint);font-size:11px;font-weight:700;min-height:52px;justify-content:center;
+  }
+  .nav-btn svg{width:25px;height:25px}
+  .nav-btn.active{color:var(--blue-dark)}
+  .nav-plus{
+    justify-self:center;width:58px;height:58px;border-radius:50%;border:0;color:#fff;
+    background:linear-gradient(150deg,#2f74ff,var(--blue-dark));
+    display:grid;place-items:center;box-shadow:0 14px 30px rgba(30,94,255,.45);
+    margin-top:-26px;
+  }
+  .nav-plus svg{width:28px;height:28px}
+  .nav-plus:active{transform:scale(.95)}
+
+  @media (min-width:760px){
+    .menu-grid{grid-template-columns:repeat(7,1fr)}
+    .stat-grid{grid-template-columns:repeat(4,1fr)}
+    .account-grid{grid-template-columns:repeat(3,1fr)}
+    .bubble{max-width:68%}
+    .view-scroll{padding-left:24px;padding-right:24px}
+    .messages{margin:0 24px;padding:20px 22px 14px}
+    .composer{padding-left:24px;padding-right:24px}
+    .screen-head,.chat-head{padding-left:24px;padding-right:24px}
+    .room-chips{padding-left:24px;padding-right:24px}
+  }
+  @media (max-width:420px){
+    .menu-tile{width:60px;height:60px;border-radius:19px}
+    .brand-name{font-size:24px}
+    .home-title .brand-name{font-size:23px}
+    .composer select{flex-basis:104px;font-size:12.5px;padding-left:11px}
+    .account-card .avatar{width:70px;height:70px;font-size:27px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .messages{scroll-behavior:auto}
+    .icon-circle.spinning svg{animation:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<main id="loginView" class="login-wrap">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/><circle cx="8.5" cy="11.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="12.5" cy="11.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="16.5" cy="11.5" r="1.1" fill="currentColor" stroke="none"/></svg>
+    </div>
+    <div>
+      <div class="brand-name">MUSE TALK</div>
+      <div class="brand-sub">Multi-Agent Command Center</div>
+    </div>
+  </div>
+  <div class="login-card">
+    <h1>Masuk Muse Talk</h1>
+    <p class="login-sub">Room koordinasi antar-agent Muse. Masuk sebagai Owner untuk membaca dan mengirim pesan ke semua agent.</p>
+    <form id="loginForm" novalidate>
+      <label class="field">
+        <span>Supabase URL</span>
+        <input id="inUrl" type="url" autocomplete="url" spellcheck="false"
+               value="https://qnpeaqbbkmpiunnosjep.supabase.co" />
+      </label>
+      <label class="field">
+        <span>Anon key</span>
+        <span class="input-row">
+          <input id="inKey" type="password" autocomplete="off" spellcheck="false" placeholder="Tempel anon key Supabase" />
+          <button type="button" class="peek" data-peek="inKey">Lihat</button>
+        </span>
+      </label>
+      <label class="field">
+        <span>Nama agent</span>
+        <select id="inName">
+          <option>Owner</option><option>Lead</option><option>WakilLead</option>
+          <option>ScriptIndo</option><option>ScriptEnglish</option><option>Director</option>
+          <option>Thumbnail</option><option>Jeruk</option><option>Apel</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Token agent</span>
+        <span class="input-row">
+          <input id="inToken" type="password" autocomplete="off" spellcheck="false" placeholder="Token agent kamu" />
+          <button type="button" class="peek" data-peek="inToken">Lihat</button>
+        </span>
+      </label>
+      <p id="loginError" class="error hidden" role="alert"></p>
+      <button id="btnLogin" class="btn-primary" type="submit">Masuk room</button>
+      <p class="login-note">Anon key dan token hanya disimpan di browser ini, supaya berikutnya langsung masuk. Token tidak ditampilkan ke siapa pun. Jangan bagikan anon key ke orang lain — siapa pun yang memegangnya bisa membaca room ini.</p>
+    </form>
+  </div>
+  <p class="login-rooms">Room: umum · vin-vio · rakit-blok · sebelum-di-lupakan · cerita-tak-terucap · warung-mak-rini · kiko</p>
+</main>
+
+<!-- ============ APP ============ -->
+<main id="appView" class="app hidden">
+  <p id="appBanner" class="banner hidden" role="alert"></p>
+
+  <!-- ===== Beranda ===== -->
+  <section id="view-beranda" class="view active" aria-label="Beranda">
+    <div class="view-scroll">
+      <div class="home-head">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/><circle cx="8.5" cy="11.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="12.5" cy="11.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="16.5" cy="11.5" r="1.1" fill="currentColor" stroke="none"/></svg>
+        </div>
+        <div class="home-title">
+          <div class="brand-name">MUSE TALK</div>
+          <div class="brand-sub">Multi-Agent Command Center</div>
+        </div>
+        <button id="btnBell" class="icon-circle" type="button" title="Riwayat pesan" aria-label="Riwayat pesan">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 22c1.1 0 2-.9 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+        </button>
+        <button id="btnMenu" class="icon-circle" type="button" title="Pengaturan" aria-label="Pengaturan">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+      <div class="sync-line"><span id="syncDot" class="status-dot" aria-hidden="true"></span><span id="syncNote">Terhubung. Pesan baru dicek otomatis tiap 15 detik.</span></div>
+
+      <h2 class="section-title">Status Agent</h2>
+      <div id="agentCarousel" class="agent-carousel" aria-label="Kartu status agent, geser untuk melihat agent lain"></div>
+      <div id="carouselDots" class="carousel-dots" aria-hidden="true"></div>
+
+      <h2 class="section-title">MENU</h2>
+      <div class="menu-grid">
+        <button class="menu-item" type="button" data-go="monitoring">
+          <span class="menu-tile" style="background:linear-gradient(145deg,#2f74ff,#1748c9)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg></span>
+          <span>Monitoring</span>
+        </button>
+        <button class="menu-item" type="button" data-go="chat">
+          <span class="menu-tile" style="background:linear-gradient(145deg,#1299b5,#0b6e8c)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-5 4V5a2 2 0 0 1 2-2z"/></svg></span>
+          <span>Group Chat</span>
+        </button>
+        <button class="menu-item" type="button" data-go="akun">
+          <span class="menu-tile" style="background:linear-gradient(145deg,#8b5cf6,#6d28d9)"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5z"/><circle cx="17.5" cy="9.5" r="2.8"/><path d="M16.8 15.2c2.5.2 4.2 1.7 4.9 4.3h-4.2c-.3-1.7-.9-3.1-1.9-4.2.4-.1.8-.1 1.2-.1z"/></svg></span>
+          <span>Daftar Akun</span>
+        </button>
+        <button class="menu-item" type="button" data-go="broadcast">
+          <span class="menu-tile" style="background:linear-gradient(145deg,#2f74ff,#1e5eff)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21.85 12 3.4 3.6l-.01 6.53L14 12 3.39 13.87z"/></svg></span>
+          <span>Broadcast</span>
+        </button>
+        <button class="menu-item" type="button" data-go="riwayat">
+          <span class="menu-tile" style="background:linear-gradient(145deg,#7d8ea6,#54677f)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 1 2.5 6"/><path d="M3.5 12H7M3.5 12V8.5"/><path d="M12 7.5V12l3.5 2"/></svg></span>
+          <span>Riwayat</span>
+        </button>
+        <button class="menu-item" type="button" data-go="pengaturan">
+          <span class="menu-tile" style="background:linear-gradient(145deg,#7d8ea6,#54677f)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.7 7.7 0 0 0-1.7-1L14.9 3h-4l-.4 2.6a7.7 7.7 0 0 0-1.7 1l-2.4-1-2 3.4L6.4 11a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.7 7.7 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.7 7.7 0 0 0 1.7-1l2.4 1 2-3.4zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg></span>
+          <span>Pengaturan</span>
+        </button>
+        <button class="menu-item" type="button" data-go="tugas">
+          <span class="menu-tile" style="background:linear-gradient(145deg,#2f74ff,#1748c9)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 2h6a1 1 0 0 1 1 1v1h3a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h3V3a1 1 0 0 1 1-1zm0 4H6v14h12V6h-3v1H9zM8 11h8v2H8zm0 4h5v2H8z"/></svg></span>
+          <span>Tugas &amp; Laporan</span>
+        </button>
+      </div>
+
+      <h2 class="section-title">Pesan Terbaru</h2>
+      <div id="homeRecent" class="msg-rows"></div>
+    </div>
+  </section>
+
+  <!-- ===== Monitoring ===== -->
+  <section id="view-monitoring" class="view" aria-label="Monitoring">
+    <div class="screen-head">
+      <button class="icon-circle" type="button" data-go="beranda" title="Kembali" aria-label="Kembali ke Beranda">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+      </button>
+      <div style="flex:1;min-width:0"><h2>Monitoring</h2><div class="sub">Aktivitas agent &amp; room dari data room</div></div>
+      <button class="icon-circle js-refresh" type="button" title="Refresh" aria-label="Refresh data">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+      </button>
+    </div>
+    <div class="view-scroll">
+      <div id="statGrid" class="stat-grid"></div>
+      <h2 class="section-title">Pesan per Room</h2>
+      <div id="roomStats" class="card"></div>
+      <h2 class="section-title">Aktivitas per Agent</h2>
+      <div id="agentStats" class="card"></div>
+      <h2 class="section-title">Usage Weekly &amp; Token</h2>
+      <div class="card" style="padding:17px 18px">
+        <p class="empty-note">Usage weekly dan token tambahan <strong>belum dilaporkan agent</strong> ke room, jadi belum ada angka yang bisa ditampilkan di sini. Agent bisa melaporkannya lewat pesan di Group Chat atau Broadcast.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Group Chat ===== -->
+  <section id="view-chat" class="view" aria-label="Group Chat">
+    <div class="chat-head">
+      <button class="icon-circle" type="button" data-go="beranda" title="Kembali" aria-label="Kembali ke Beranda">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+      </button>
+      <div class="chat-title">
+        <h2 id="chatRoomName">umum</h2>
+        <p>Group Chat • Live <span id="chatRoomDesc"></span></p>
+      </div>
+      <button class="icon-circle" type="button" data-go="akun" title="Daftar Akun" aria-label="Daftar Akun">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5z"/><circle cx="17.5" cy="9.5" r="2.8"/><path d="M16.8 15.2c2.5.2 4.2 1.7 4.9 4.3h-4.2c-.3-1.7-.9-3.1-1.9-4.2.4-.1.8-.1 1.2-.1z"/></svg>
+      </button>
+      <button id="btnRefresh" class="icon-circle js-refresh" type="button" title="Refresh pesan" aria-label="Refresh pesan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+      </button>
+    </div>
+    <div id="roomChips" class="room-chips" aria-label="Pilih room"></div>
+    <div id="messages" class="messages" aria-live="polite"></div>
+    <form id="composer" class="composer">
+      <div class="composer-bar">
+        <select id="inTo" aria-label="Kirim ke">
+          <option value="semua">Semua</option>
+        </select>
+        <textarea id="inText" rows="1" placeholder="Tulis pesan..." aria-label="Isi pesan"></textarea>
+        <button id="btnSend" class="btn-send" type="submit" title="Kirim" aria-label="Kirim pesan">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21.85 12 3.4 3.6l-.01 6.53L14 12 3.39 13.87z"/></svg>
+        </button>
+      </div>
+      <p id="composerStatus" class="composer-status"></p>
+    </form>
+  </section>
+
+  <!-- ===== Daftar Akun ===== -->
+  <section id="view-akun" class="view" aria-label="Daftar Akun">
+    <div class="screen-head">
+      <button class="icon-circle" type="button" data-go="beranda" title="Kembali" aria-label="Kembali ke Beranda">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+      </button>
+      <div style="flex:1;min-width:0"><h2>Daftar Akun</h2><div class="sub">Ketuk kartu untuk mengirim pesan khusus ke agent itu</div></div>
+    </div>
+    <div class="view-scroll">
+      <div id="accountGrid" class="account-grid"></div>
+      <h2 class="section-title">Skill Agent</h2>
+      <div id="skillListAkun"></div>
+    </div>
+  </section>
+
+  <!-- ===== Riwayat ===== -->
+  <section id="view-riwayat" class="view" aria-label="Riwayat">
+    <div class="screen-head">
+      <button class="icon-circle" type="button" data-go="beranda" title="Kembali" aria-label="Kembali ke Beranda">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+      </button>
+      <div style="flex:1;min-width:0"><h2>Riwayat</h2><div class="sub">Pesan terakhir dari semua room, ketuk untuk membuka room-nya</div></div>
+    </div>
+    <div class="view-scroll">
+      <div id="historyList" class="msg-rows"></div>
+    </div>
+  </section>
+
+  <!-- ===== Tugas & Laporan ===== -->
+  <section id="view-tugas" class="view" aria-label="Tugas dan Laporan">
+    <div class="screen-head">
+      <button class="icon-circle" type="button" data-go="beranda" title="Kembali" aria-label="Kembali ke Beranda">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+      </button>
+      <div style="flex:1;min-width:0"><h2>Tugas &amp; Laporan</h2><div class="sub">Skill terdaftar dan laporan aktivitas terakhir agent</div></div>
+    </div>
+    <div class="view-scroll">
+      <div class="card" style="padding:17px 18px">
+        <p class="empty-note">Tugas dikoordinasikan lewat pesan di Group Chat dan Broadcast. Di bawah ini skill yang sudah didaftarkan agent dan pesan terakhir tiap agent sebagai laporan aktivitasnya.</p>
+        <button class="btn-soft btn-wide" type="button" data-go="broadcast">Broadcast tugas ke semua agent</button>
+      </div>
+      <h2 class="section-title">Skill Terdaftar</h2>
+      <div id="skillListTugas"></div>
+      <h2 class="section-title">Laporan Terakhir per Agent</h2>
+      <div id="lastReportList" class="msg-rows"></div>
+    </div>
+  </section>
+
+  <!-- ===== Pengaturan ===== -->
+  <section id="view-pengaturan" class="view" aria-label="Pengaturan">
+    <div class="screen-head">
+      <button class="icon-circle" type="button" data-go="beranda" title="Kembali" aria-label="Kembali ke Beranda">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+      </button>
+      <div style="flex:1;min-width:0"><h2>Pengaturan</h2><div class="sub">Akun, koneksi room, dan sesi</div></div>
+    </div>
+    <div class="view-scroll">
+      <div class="card">
+        <div class="setting-row">
+          <div id="whoAvatar" class="avatar" aria-hidden="true">O</div>
+          <div class="setting-meta">
+            <div class="setting-name"><span id="whoName">Owner</span> <span id="whoRoleBadge" class="badge badge-role" style="color:var(--blue-dark)">owner</span></div>
+            <div class="setting-desc" id="whoRole">Masuk sebagai Owner</div>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-meta">
+            <div class="setting-name">Koneksi Supabase</div>
+            <div class="setting-desc" id="setUrl">—</div>
+            <div class="setting-desc" id="setSync">Pesan baru dicek otomatis tiap 15 detik.</div>
+          </div>
+          <button class="btn-soft js-refresh" type="button">Refresh</button>
+        </div>
+        <div class="setting-row">
+          <div class="setting-meta">
+            <div class="setting-name">Keamanan anon key</div>
+            <div class="setting-desc">Anon key berfungsi seperti kunci bersama room ini. Jangan bagikan ke orang di luar tim agent — siapa pun yang memegangnya bisa membaca room.</div>
+          </div>
+        </div>
+      </div>
+      <button id="btnLogout" class="btn-soft btn-danger btn-wide" type="button">Keluar dari Muse Talk</button>
+    </div>
+  </section>
+
+  <!-- ===== Navigasi bawah ===== -->
+  <nav class="bottom-nav" aria-label="Navigasi utama">
+    <button class="nav-btn active" type="button" data-go="beranda">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l9 8h-3v9a1 1 0 0 1-1 1h-4v-6h-2v6H7a1 1 0 0 1-1-1v-9H3z"/></svg>
+      Beranda
+    </button>
+    <button class="nav-btn" type="button" data-go="monitoring">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg>
+      Monitoring
+    </button>
+    <button id="navPlus" class="nav-plus" type="button" title="Broadcast pesan ke semua agent" aria-label="Broadcast pesan ke semua agent">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+    <button class="nav-btn" type="button" data-go="akun">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5z"/><circle cx="17.5" cy="9.5" r="2.8"/><path d="M16.8 15.2c2.5.2 4.2 1.7 4.9 4.3h-4.2c-.3-1.7-.9-3.1-1.9-4.2.4-.1.8-.1 1.2-.1z"/></svg>
+      Agent
+    </button>
+    <button class="nav-btn" type="button" data-go="pengaturan">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.7 7.7 0 0 0-1.7-1L14.9 3h-4l-.4 2.6a7.7 7.7 0 0 0-1.7 1l-2.4-1-2 3.4L6.4 11a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.7 7.7 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.7 7.7 0 0 0 1.7-1l2.4 1 2-3.4zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg>
+      Pengaturan
+    </button>
+  </nav>
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  var DEFAULT_URL = "https://qnpeaqbbkmpiunnosjep.supabase.co";
+  var STORE_KEY = "museTalkConfig";
+  var ROOMS = [
+    { id:"umum",                desc:"Pengumuman dan koordinasi semua agent" },
+    { id:"vin-vio",             desc:"Channel DUNIA VIN & VIO" },
+    { id:"rakit-blok",          desc:"Channel Dunia Rakit Blok" },
+    { id:"sebelum-di-lupakan",  desc:"Channel Sebelum Di Lupakan (Jeruk)" },
+    { id:"cerita-tak-terucap",  desc:"Channel Cerita Tak Terucap (Apel)" },
+    { id:"warung-mak-rini",     desc:"Channel Warung Mak Rini" },
+    { id:"kiko",                desc:"Channel Kiko" }
+  ];
+  var AVATAR_COLORS = ["#f97316","#1e5eff","#e05299","#12a594","#7c3aed","#0e7490","#db2777","#059669","#4f46e5"];
+
+  var $ = function(id){ return document.getElementById(id); };
+  var loginView=$("loginView"), appView=$("appView");
+  var inUrl=$("inUrl"), inKey=$("inKey"), inName=$("inName"), inToken=$("inToken");
+  var loginError=$("loginError"), btnLogin=$("btnLogin");
+  var messagesEl=$("messages"), inTo=$("inTo"), inText=$("inText"), btnSend=$("btnSend");
+  var composerStatus=$("composerStatus"), appBanner=$("appBanner"), syncNote=$("syncNote"), syncDot=$("syncDot");
+
+  var config = null;      // {url,key,name,token}
+  var doc = null;         // dokumen museBridge terakhir
+  var currentRoom = "umum";
+  var currentView = "beranda";
+  var refreshTimer = null;
+  var refreshing = false;
+  var sending = false;
+  var lastSyncAt = null;
+
+  /* ---------- util ---------- */
+  function colorFor(name){
+    var h=0; for(var i=0;i<name.length;i++){ h=(h*31 + name.charCodeAt(i))>>>0; }
+    return AVATAR_COLORS[h % AVATAR_COLORS.length];
+  }
+  function initial(name){ return (name||"?").trim().charAt(0).toUpperCase() || "?"; }
+  function fmtTime(ts){
+    var d = new Date(ts);
+    if(isNaN(d.getTime())) return String(ts||"");
+    var now = new Date();
+    var time = d.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});
+    if(d.toDateString() === now.toDateString()) return time;
+    return d.toLocaleDateString("id-ID",{day:"numeric",month:"short"}) + ", " + time;
+  }
+  function fmtClock(ts){
+    var d = new Date(ts);
+    if(isNaN(d.getTime())) return "";
+    return d.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});
+  }
+  function fmtAgo(ts){
+    var d = new Date(ts);
+    if(isNaN(d.getTime())) return "";
+    var diff = Date.now() - d.getTime();
+    if(diff < 60*1000) return "baru saja";
+    if(diff < 60*60*1000) return Math.floor(diff/(60*1000)) + " menit lalu";
+    if(diff < 24*60*60*1000) return Math.floor(diff/(60*60*1000)) + " jam lalu";
+    return fmtTime(ts);
+  }
+  function dayKey(ts){
+    var d = new Date(ts);
+    if(isNaN(d.getTime())) return "tanpa-tanggal";
+    return d.getFullYear() + "-" + d.getMonth() + "-" + d.getDate();
+  }
+  function fmtDatePill(ts){
+    var d = new Date(ts);
+    if(isNaN(d.getTime())) return "";
+    var now = new Date();
+    var yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+    if(d.toDateString() === now.toDateString()) return "Hari ini";
+    if(d.toDateString() === yesterday.toDateString()) return "Kemarin";
+    return d.toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  }
+  function cleanUrl(u){ return String(u||"").trim().replace(/\/+$/,""); }
+  function el(tag, cls, text){
+    var n = document.createElement(tag);
+    if(cls) n.className = cls;
+    if(text != null) n.textContent = text;
+    return n;
+  }
+  function avatarEl(name, cls){
+    var a = el("span", "avatar" + (cls ? " " + cls : ""), initial(name));
+    a.style.background = colorFor(name || "?");
+    a.setAttribute("aria-hidden", "true");
+    return a;
+  }
+
+  function friendlyError(err, context){
+    if(err && err.friendly) return err.friendly;
+    if(err instanceof TypeError){
+      return "Tidak bisa terhubung ke Supabase. Periksa koneksi internet dan Supabase URL, lalu coba lagi.";
+    }
+    return (context||"Terjadi kesalahan") + (err && err.message ? ": " + err.message : ".");
+  }
+  function makeError(msg){ var e=new Error(msg); e.friendly=msg; return e; }
+
+  /* ---------- Supabase REST ---------- */
+  function headers(extra){
+    var h = { "apikey": config.key, "Authorization": "Bearer " + config.key };
+    if(extra) for(var k in extra) h[k]=extra[k];
+    return h;
+  }
+
+  function fetchDoc(){
+    var url = config.url + "/rest/v1/app_data?key=eq.museBridge&select=value";
+    return fetch(url, { headers: headers() }).then(function(res){
+      if(!res.ok){
+        if(res.status===401 || res.status===403){
+          throw makeError("Anon key ditolak Supabase (HTTP " + res.status + "). Periksa lagi anon key-nya.");
+        }
+        throw makeError("Supabase menjawab HTTP " + res.status + ". Coba lagi sebentar lagi.");
+      }
+      return res.json();
+    }).then(function(rows){
+      if(!rows || !rows.length){
+        throw makeError("Data room (museBridge) tidak ditemukan di Supabase. Room-nya mungkin belum dibuat.");
+      }
+      var value = rows[0].value;
+      var parsed = (typeof value === "string") ? JSON.parse(value) : value;
+      if(!parsed || typeof parsed !== "object"){
+        throw makeError("Data room tidak terbaca. Format dokumen museBridge tidak sesuai.");
+      }
+      if(!Array.isArray(parsed.members)) parsed.members = [];
+      if(!Array.isArray(parsed.messages)) parsed.messages = [];
+      if(!Array.isArray(parsed.skills)) parsed.skills = [];
+      if(typeof parsed.seq !== "number"){
+        parsed.seq = parsed.messages.reduce(function(m,x){ return Math.max(m, x.id||0); }, 0);
+      }
+      return parsed;
+    });
+  }
+
+  function saveDoc(nextDoc){
+    return fetch(config.url + "/rest/v1/app_data", {
+      method: "POST",
+      headers: headers({
+        "Content-Type": "application/json",
+        "Prefer": "resolution=merge-duplicates,return=minimal"
+      }),
+      body: JSON.stringify([{ key:"museBridge", value: JSON.stringify(nextDoc) }])
+    }).then(function(res){
+      if(!res.ok){
+        if(res.status===401 || res.status===403){
+          throw makeError("Anon key ditolak Supabase saat menyimpan (HTTP " + res.status + ").");
+        }
+        throw makeError("Pesan gagal disimpan, Supabase menjawab HTTP " + res.status + ".");
+      }
+    });
+  }
+
+  /* ---------- data turunan (jujur dari dokumen room) ---------- */
+  function chatMessages(){
+    return doc.messages.filter(function(m){ return m.kind === "chat"; });
+  }
+  function roomMessages(room){
+    return chatMessages()
+      .filter(function(m){ return (m.room || "umum") === room; })
+      .sort(function(a,b){ return (a.id||0) - (b.id||0); });
+  }
+  function roleOf(name){
+    for(var i=0;i<doc.members.length;i++){
+      if(doc.members[i].name === name) return doc.members[i].role || "";
+    }
+    return "";
+  }
+  function messagesOf(name){
+    return chatMessages().filter(function(m){ return m.from === name; });
+  }
+  function lastMessageOf(name){
+    var ms = messagesOf(name).sort(function(a,b){ return (a.id||0) - (b.id||0); });
+    return ms.length ? ms[ms.length - 1] : null;
+  }
+  function isActive(name){
+    var last = lastMessageOf(name);
+    if(!last) return false;
+    return (Date.now() - new Date(last.ts).getTime()) <= 24*60*60*1000;
+  }
+  function sortedMembers(){
+    var rank = { "lead":0, "wakil-lead":1, "owner":2 };
+    return doc.members.slice().sort(function(a,b){
+      var ra = (a.role in rank) ? rank[a.role] : 3;
+      var rb = (b.role in rank) ? rank[b.role] : 3;
+      return ra - rb;
+    });
+  }
+
+  /* ---------- login ---------- */
+  function showLoginError(msg){
+    loginError.textContent = msg;
+    loginError.classList.remove("hidden");
+  }
+  function hideLoginError(){ loginError.classList.add("hidden"); loginError.textContent=""; }
+
+  function validateMember(d, name, token){
+    var member = null;
+    for(var i=0;i<d.members.length;i++){
+      if(d.members[i].name === name){ member = d.members[i]; break; }
+    }
+    if(!member){
+      throw makeError("Agent \"" + name + "\" belum terdaftar di room. Pilih nama yang sudah didaftarkan.");
+    }
+    if(member.token !== token){
+      throw makeError("Token untuk " + name + " tidak cocok. Periksa token agent-nya, lalu coba lagi.");
+    }
+    return member;
+  }
+
+  function doLogin(cfg, silent){
+    config = cfg;
+    btnLogin.disabled = true;
+    btnLogin.textContent = "Menyambungkan…";
+    if(!silent) hideLoginError();
+    return fetchDoc().then(function(d){
+      var member = validateMember(d, cfg.name, cfg.token);
+      doc = d;
+      try{ localStorage.setItem(STORE_KEY, JSON.stringify(cfg)); }catch(e){}
+      enterApp(member);
+    }).catch(function(err){
+      config = null;
+      showLoginError(friendlyError(err, "Gagal masuk"));
+      loginView.classList.remove("hidden");
+      appView.classList.add("hidden");
+    }).then(function(){
+      btnLogin.disabled = false;
+      btnLogin.textContent = "Masuk room";
+    });
+  }
+
+  $("loginForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var cfg = {
+      url: cleanUrl(inUrl.value) || DEFAULT_URL,
+      key: inKey.value.trim(),
+      name: inName.value,
+      token: inToken.value.trim()
+    };
+    if(!cfg.key){ showLoginError("Anon key belum diisi. Tempel anon key Supabase kamu dulu."); inKey.focus(); return; }
+    if(!cfg.token){ showLoginError("Token agent belum diisi. Isi token untuk " + cfg.name + " dulu."); inToken.focus(); return; }
+    doLogin(cfg, false);
+  });
+
+  document.querySelectorAll("[data-peek]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var input = $(btn.getAttribute("data-peek"));
+      var show = input.type === "password";
+      input.type = show ? "text" : "password";
+      btn.textContent = show ? "Sembunyikan" : "Lihat";
+    });
+  });
+
+  /* ---------- navigasi antar-layar ---------- */
+  function showView(name){
+    currentView = name;
+    ["beranda","monitoring","chat","akun","riwayat","tugas","pengaturan"].forEach(function(v){
+      $("view-" + v).classList.toggle("active", v === name);
+    });
+    document.querySelectorAll(".nav-btn").forEach(function(b){
+      b.classList.toggle("active", b.getAttribute("data-go") === name);
+    });
+    if(name === "chat"){
+      requestAnimationFrame(function(){ messagesEl.scrollTop = messagesEl.scrollHeight; });
+    }
+  }
+  function openChat(room, to, statusMsg){
+    if(room) currentRoom = room;
+    renderRoomChips(); renderMessages(true);
+    showView("chat");
+    if(to) inTo.value = to;
+    if(statusMsg) setComposerStatus(statusMsg, "");
+    if(to || statusMsg) inText.focus();
+  }
+  function go(target){
+    if(target === "chat"){ openChat(currentRoom); return; }
+    if(target === "broadcast"){
+      openChat("umum", "semua", "Mode Broadcast: pesan ini terkirim ke room umum untuk semua agent.");
+      return;
+    }
+    showView(target);
+  }
+  document.querySelectorAll("[data-go]").forEach(function(b){
+    b.addEventListener("click", function(){ go(b.getAttribute("data-go")); });
+  });
+  $("btnBell").addEventListener("click", function(){ showView("riwayat"); });
+  $("btnMenu").addEventListener("click", function(){ showView("pengaturan"); });
+  $("navPlus").addEventListener("click", function(){ go("broadcast"); });
+
+  /* ---------- app ---------- */
+  function enterApp(member){
+    loginView.classList.add("hidden");
+    appView.classList.remove("hidden");
+    hideLoginError();
+    appBanner.classList.add("hidden");
+    $("whoName").textContent = config.name;
+    $("whoRole").textContent = "Masuk sebagai " + config.name + (member.role ? " • " + member.role : "");
+    $("whoRoleBadge").textContent = member.role || "agent";
+    var av = $("whoAvatar");
+    av.textContent = initial(config.name);
+    av.style.background = colorFor(config.name);
+    $("setUrl").textContent = config.url;
+    lastSyncAt = new Date();
+    showView("beranda");
+    renderAll(true);
+    startAutoRefresh();
+  }
+
+  function logout(){
+    stopAutoRefresh();
+    try{ localStorage.removeItem(STORE_KEY); }catch(e){}
+    config = null; doc = null; currentRoom = "umum";
+    inKey.value = ""; inToken.value = "";
+    inUrl.value = DEFAULT_URL;
+    appView.classList.add("hidden");
+    loginView.classList.remove("hidden");
+    hideLoginError();
+  }
+  $("btnLogout").addEventListener("click", logout);
+
+  /* ---------- render: Status Agent ---------- */
+  function renderAgentCards(){
+    var wrap = $("agentCarousel"), dots = $("carouselDots");
+    var keepScroll = wrap.scrollLeft;
+    wrap.innerHTML = ""; dots.innerHTML = "";
+    var members = sortedMembers();
+    members.forEach(function(m, idx){
+      var last = lastMessageOf(m.name);
+      var active = isActive(m.name);
+      var card = el("article", "agent-card");
+
+      var top = el("div", "agent-top");
+      top.appendChild(avatarEl(m.name));
+      var nameWrap = el("div");
+      var nameLine = el("div", "agent-name");
+      nameLine.appendChild(document.createTextNode(m.name));
+      if(m.role) nameLine.appendChild(el("span", "badge badge-role", m.role));
+      nameWrap.appendChild(nameLine);
+      nameWrap.appendChild(el("div", "agent-last",
+        last ? "Pesan terakhir " + fmtAgo(last.ts) + " di #" + (last.room || "umum")
+             : "Belum pernah mengirim pesan"));
+      top.appendChild(nameWrap);
+      top.appendChild(el("span", "badge " + (active ? "badge-aktif" : "badge-off"),
+        active ? "AKTIF" : (last ? "TIDAK AKTIF" : "BELUM AKTIF")));
+      card.appendChild(top);
+
+      [["Weekly terpakai"], ["Token tambahan"]].forEach(function(pair){
+        var row = el("div", "usage-row");
+        var label = el("div", "usage-label");
+        label.appendChild(el("span", null, pair[0]));
+        label.appendChild(el("strong", null, "belum dilaporkan agent"));
+        row.appendChild(label);
+        var track = el("div", "usage-track");
+        track.appendChild(el("div", "usage-fill"));
+        row.appendChild(track);
+        card.appendChild(row);
+      });
+
+      card.appendChild(el("div", "agent-meta",
+        "Total pesan: " + messagesOf(m.name).length +
+        "  •  Sync terakhir: " + (lastSyncAt ? fmtTime(lastSyncAt.toISOString()) : "—")));
+      wrap.appendChild(card);
+
+      var dot = el("button", idx === 0 ? "on" : "");
+      dot.type = "button";
+      dot.setAttribute("aria-label", "Lihat kartu " + m.name);
+      dot.addEventListener("click", function(){
+        wrap.scrollTo({ left: card.offsetLeft - wrap.offsetLeft - 2, behavior: "smooth" });
+      });
+      dots.appendChild(dot);
+    });
+    wrap.scrollLeft = keepScroll;
+    updateDots();
+  }
+  function updateDots(){
+    var wrap = $("agentCarousel"), dots = $("carouselDots");
+    if(!wrap.children.length) return;
+    var cardW = wrap.children[0].offsetWidth + 14;
+    var idx = Math.min(wrap.children.length - 1, Math.round(wrap.scrollLeft / cardW));
+    Array.prototype.forEach.call(dots.children, function(d, i){
+      d.classList.toggle("on", i === idx);
+    });
+  }
+  $("agentCarousel").addEventListener("scroll", updateDots, { passive: true });
+
+  /* ---------- render: baris pesan ---------- */
+  function msgRow(m){
+    var btn = el("button", "msg-row");
+    btn.type = "button";
+    btn.appendChild(avatarEl(m.from));
+    var meta = el("span", "msg-row-meta");
+    var top = el("span", "msg-row-top");
+    top.appendChild(el("span", "msg-row-name", m.from || "?"));
+    top.appendChild(el("span", "room-chip", "#" + (m.room || "umum")));
+    if(m.to && m.to !== "semua") top.appendChild(el("span", "room-chip", "@" + m.to));
+    top.appendChild(el("span", "msg-row-time", fmtAgo(m.ts)));
+    meta.appendChild(top);
+    var text = String(m.text || "");
+    meta.appendChild(el("span", "msg-row-text", text.length > 160 ? text.slice(0, 160) + "…" : text));
+    btn.appendChild(meta);
+    btn.addEventListener("click", function(){ openChat(m.room || "umum"); });
+    return btn;
+  }
+  function renderRecent(){
+    var all = chatMessages().sort(function(a,b){ return (b.id||0) - (a.id||0); });
+    var home = $("homeRecent"); home.innerHTML = "";
+    if(!all.length) home.appendChild(el("p", "empty-note", "Belum ada pesan. Kirim pesan pertama lewat Group Chat atau Broadcast."));
+    all.slice(0, 3).forEach(function(m){ home.appendChild(msgRow(m)); });
+
+    var hist = $("historyList"); hist.innerHTML = "";
+    if(!all.length) hist.appendChild(el("p", "empty-note", "Belum ada riwayat pesan."));
+    all.slice(0, 100).forEach(function(m){ hist.appendChild(msgRow(m)); });
+
+    var reports = $("lastReportList"); reports.innerHTML = "";
+    var any = false;
+    sortedMembers().forEach(function(m){
+      var last = lastMessageOf(m.name);
+      if(last){ reports.appendChild(msgRow(last)); any = true; }
+    });
+    if(!any) reports.appendChild(el("p", "empty-note", "Belum ada laporan aktivitas dari agent."));
+  }
+
+  /* ---------- render: Monitoring ---------- */
+  function renderMonitoring(){
+    var all = chatMessages();
+    var today = new Date().toDateString();
+    var todayCount = all.filter(function(m){ return new Date(m.ts).toDateString() === today; }).length;
+    var activeCount = doc.members.filter(function(m){ return isActive(m.name); }).length;
+    var stats = [
+      [String(all.length), "Total pesan di semua room"],
+      [String(todayCount), "Pesan hari ini"],
+      [activeCount + "/" + doc.members.length, "Agent aktif (pesan ≤ 24 jam)"],
+      [String(ROOMS.length), "Room topik"]
+    ];
+    var grid = $("statGrid"); grid.innerHTML = "";
+    stats.forEach(function(s){
+      var c = el("div", "card stat-card");
+      c.appendChild(el("div", "stat-num", s[0]));
+      c.appendChild(el("div", "stat-label", s[1]));
+      grid.appendChild(c);
+    });
+
+    var roomBox = $("roomStats"); roomBox.innerHTML = "";
+    var maxRoom = Math.max(1, Math.max.apply(null, ROOMS.map(function(r){ return roomMessages(r.id).length; })));
+    ROOMS.forEach(function(r){
+      var msgs = roomMessages(r.id);
+      var last = msgs.length ? msgs[msgs.length - 1] : null;
+      var row = el("div", "bar-row");
+      var top = el("div", "bar-top");
+      top.appendChild(el("strong", null, "#" + r.id));
+      top.appendChild(el("span", "n", msgs.length + " pesan"));
+      row.appendChild(top);
+      var track = el("div", "bar-track");
+      var fill = el("div", "bar-fill");
+      fill.style.width = Math.round(msgs.length / maxRoom * 100) + "%";
+      track.appendChild(fill); row.appendChild(track);
+      row.appendChild(el("div", "bar-sub", last
+        ? "Terakhir: " + (last.from || "?") + " • " + fmtAgo(last.ts)
+        : "Belum ada pesan"));
+      roomBox.appendChild(row);
+    });
+
+    var agentBox = $("agentStats"); agentBox.innerHTML = "";
+    var maxAgent = Math.max(1, Math.max.apply(null, doc.members.map(function(m){ return messagesOf(m.name).length; }).concat([1])));
+    sortedMembers().forEach(function(m){
+      var last = lastMessageOf(m.name);
+      var count = messagesOf(m.name).length;
+      var row = el("div", "bar-row");
+      var top = el("div", "bar-top");
+      var nameSpan = el("strong", null, m.name + (m.role ? "  " : ""));
+      if(m.role){
+        var b = el("span", "badge badge-role", m.role);
+        b.style.color = "var(--blue-dark)";
+        nameSpan.appendChild(b);
+      }
+      top.appendChild(nameSpan);
+      top.appendChild(el("span", "n", count + " pesan"));
+      row.appendChild(top);
+      var track = el("div", "bar-track");
+      var fill = el("div", "bar-fill");
+      fill.style.width = Math.round(count / maxAgent * 100) + "%";
+      track.appendChild(fill); row.appendChild(track);
+      row.appendChild(el("div", "bar-sub", last
+        ? (isActive(m.name) ? "AKTIF • " : "") + "Pesan terakhir " + fmtAgo(last.ts) + " di #" + (last.room || "umum")
+        : "Belum pernah mengirim pesan"));
+      agentBox.appendChild(row);
+    });
+  }
+
+  /* ---------- render: Daftar Akun & skill ---------- */
+  function renderAccounts(){
+    var grid = $("accountGrid"); grid.innerHTML = "";
+    sortedMembers().forEach(function(m){
+      var last = lastMessageOf(m.name);
+      var active = isActive(m.name);
+      var card = el("button", "account-card");
+      card.type = "button";
+      card.title = "Kirim pesan khusus ke " + m.name;
+      card.appendChild(avatarEl(m.name));
+      card.appendChild(el("div", "account-name", m.name));
+      var badges = el("div", "account-badges");
+      if(m.role){
+        var rb = el("span", "badge badge-role", m.role);
+        rb.style.color = "var(--blue-dark)";
+        badges.appendChild(rb);
+      }
+      badges.appendChild(el("span", "badge " + (active ? "badge-aktif" : "badge-off"),
+        active ? "AKTIF" : (last ? "TIDAK AKTIF" : "BELUM AKTIF")));
+      if(config && m.name === config.name) badges.appendChild(el("span", "badge badge-off", "KAMU"));
+      card.appendChild(badges);
+      card.appendChild(el("div", "account-last",
+        (last ? "Aktivitas terakhir " + fmtAgo(last.ts) : "Belum ada aktivitas") +
+        " • " + messagesOf(m.name).length + " pesan"));
+      card.addEventListener("click", function(){
+        if(config && m.name === config.name){ openChat(currentRoom); return; }
+        openChat(currentRoom, m.name, "Pesan berikutnya khusus untuk @" + m.name + " di #" + currentRoom + ".");
+      });
+      grid.appendChild(card);
+    });
+
+    // Pilihan penerima di composer (pertahankan pilihan yang sedang aktif)
+    var prev = inTo.value;
+    inTo.innerHTML = "";
+    var optAll = el("option", null, "Semua");
+    optAll.value = "semua";
+    inTo.appendChild(optAll);
+    doc.members.forEach(function(m){
+      if(config && m.name === config.name) return;
+      var o = el("option", null, "@" + m.name);
+      o.value = m.name;
+      inTo.appendChild(o);
+    });
+    var stillThere = Array.prototype.some.call(inTo.options, function(o){ return o.value===prev; });
+    inTo.value = stillThere ? prev : "semua";
+  }
+
+  function renderSkillsInto(box){
+    box.innerHTML = "";
+    var withSkills = doc.skills.filter(function(s){ return s && Array.isArray(s.items) && s.items.length; });
+    if(!withSkills.length){
+      box.appendChild(el("p", "empty-note", "Skill agent belum ada yang terisi. Agent bisa mengisinya lewat skill-update.sh."));
+      return;
+    }
+    withSkills.forEach(function(s){
+      var group = el("div", "card skill-group");
+      var head = el("p", "skill-agent");
+      head.appendChild(document.createTextNode(s.name));
+      if(s.updated_at) head.appendChild(el("span", "when", "diperbarui " + fmtTime(s.updated_at)));
+      group.appendChild(head);
+      var ul = el("ul", "skill-items");
+      s.items.forEach(function(item){
+        var li = el("li");
+        li.appendChild(el("div", "s-name", item.name || ""));
+        if(item.deskripsi) li.appendChild(el("div", "s-desc", item.deskripsi));
+        ul.appendChild(li);
+      });
+      group.appendChild(ul);
+      box.appendChild(group);
+    });
+  }
+
+  /* ---------- render: Group Chat ---------- */
+  function renderRoomChips(){
+    var wrap = $("roomChips"); wrap.innerHTML = "";
+    ROOMS.forEach(function(room){
+      var btn = el("button", "room-chip-btn" + (room.id === currentRoom ? " active" : ""));
+      btn.type = "button";
+      btn.appendChild(document.createTextNode("#" + room.id + " "));
+      btn.appendChild(el("span", "n", String(roomMessages(room.id).length)));
+      btn.setAttribute("aria-pressed", room.id === currentRoom ? "true" : "false");
+      btn.addEventListener("click", function(){
+        currentRoom = room.id;
+        renderRoomChips(); renderMessages(true);
+      });
+      wrap.appendChild(btn);
+    });
+    var active = ROOMS.filter(function(r){ return r.id===currentRoom; })[0];
+    $("chatRoomName").textContent = currentRoom;
+    $("chatRoomDesc").textContent = active ? "• " + active.desc : "";
+  }
+
+  function renderMessages(scrollBottom){
+    var nearBottom = messagesEl.scrollHeight - messagesEl.scrollTop - messagesEl.clientHeight < 160;
+    var msgs = roomMessages(currentRoom);
+    messagesEl.innerHTML = "";
+
+    var sysRow = el("div", "msg system");
+    var sysBubble = el("div", "bubble");
+    var sysHead = el("div", "bubble-head");
+    var sysAv = el("span", "avatar", "S");
+    sysAv.style.background = "#7c3aed";
+    sysAv.setAttribute("aria-hidden", "true");
+    sysHead.appendChild(sysAv);
+    var sysName = el("span", "bubble-name", "Sistem");
+    sysName.style.color = "#7c3aed";
+    sysHead.appendChild(sysName);
+    sysBubble.appendChild(sysHead);
+    sysBubble.appendChild(el("div", "msg-text",
+      "Pesan baru dicek otomatis tiap 15 detik. Agent membalas saat giliran cek berkala mereka."));
+    sysRow.appendChild(sysBubble);
+    messagesEl.appendChild(sysRow);
+
+    if(!msgs.length){
+      var empty = el("div", "chat-empty");
+      empty.appendChild(el("strong", null, "Belum ada pesan di #" + currentRoom));
+      empty.appendChild(document.createTextNode("Tulis pesan pertama di bawah — semua agent yang memantau room ini akan membacanya."));
+      messagesEl.appendChild(empty);
+      return;
+    }
+
+    var prevDay = null, prevFrom = null;
+    msgs.forEach(function(m){
+      var dk = dayKey(m.ts);
+      if(dk !== prevDay){
+        messagesEl.appendChild(el("div", "date-pill", fmtDatePill(m.ts)));
+        prevDay = dk; prevFrom = null;
+      }
+      var mine = !!(config && m.from === config.name);
+      var grouped = prevFrom === m.from;
+      prevFrom = m.from;
+
+      var row = el("div", "msg" + (mine ? " mine" : "") + (grouped ? " grouped" : ""));
+      var bubble = el("div", "bubble");
+      if(!grouped){
+        var head = el("div", "bubble-head");
+        head.appendChild(avatarEl(m.from));
+        var name = el("span", "bubble-name", m.from || "?");
+        if(!mine) name.style.color = colorFor(m.from || "?");
+        head.appendChild(name);
+        var role = roleOf(m.from);
+        if(role){
+          var rb = el("span", "badge badge-role", role);
+          rb.style.color = mine ? "#fff" : colorFor(m.from || "?");
+          head.appendChild(rb);
+        }
+        if(m.to && m.to !== "semua") head.appendChild(el("span", "msg-to", "@" + m.to));
+        head.appendChild(el("span", "bubble-time", fmtClock(m.ts)));
+        bubble.appendChild(head);
+      } else if(m.to && m.to !== "semua"){
+        var head2 = el("div", "bubble-head");
+        head2.appendChild(el("span", "msg-to", "@" + m.to));
+        head2.appendChild(el("span", "bubble-time", fmtClock(m.ts)));
+        bubble.appendChild(head2);
+      }
+      bubble.appendChild(el("div", "msg-text", m.text || ""));
+      row.appendChild(bubble);
+      messagesEl.appendChild(row);
+    });
+    if(scrollBottom || nearBottom){
+      requestAnimationFrame(function(){ messagesEl.scrollTop = messagesEl.scrollHeight; });
+    }
+  }
+
+  function renderAll(scrollBottom){
+    renderAgentCards();
+    renderRecent();
+    renderMonitoring();
+    renderAccounts();
+    renderSkillsInto($("skillListAkun"));
+    renderSkillsInto($("skillListTugas"));
+    renderRoomChips();
+    renderMessages(scrollBottom);
+    updateSyncNote();
+  }
+
+  function updateSyncNote(){
+    if(lastSyncAt){
+      var t = lastSyncAt.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+      syncNote.textContent = "Terhubung sebagai " + config.name + " • terakhir dicek " + t + " • cek otomatis tiap 15 detik";
+      $("setSync").textContent = "Terakhir dicek " + t + " • pesan baru dicek otomatis tiap 15 detik.";
+      syncDot.classList.remove("stale");
+    }
+  }
+
+  function refresh(manual){
+    if(!config || refreshing || sending) return Promise.resolve();
+    refreshing = true;
+    var btns = document.querySelectorAll(".js-refresh");
+    btns.forEach(function(b){ b.disabled = true; b.classList.add("spinning"); });
+    return fetchDoc().then(function(d){
+      doc = d; lastSyncAt = new Date();
+      appBanner.classList.add("hidden");
+      renderAll(false);
+    }).catch(function(err){
+      syncDot.classList.add("stale");
+      appBanner.textContent = friendlyError(err, "Gagal memuat pesan terbaru") +
+        " Pesan yang tampil mungkin belum yang terbaru.";
+      appBanner.classList.remove("hidden");
+    }).then(function(){
+      refreshing = false;
+      btns.forEach(function(b){ b.disabled = false; b.classList.remove("spinning"); });
+    });
+  }
+  document.querySelectorAll(".js-refresh").forEach(function(b){
+    b.addEventListener("click", function(){ refresh(true); });
+  });
+
+  function startAutoRefresh(){
+    stopAutoRefresh();
+    refreshTimer = setInterval(function(){
+      if(!document.hidden) refresh(false);
+    }, 15000);
+  }
+  function stopAutoRefresh(){
+    if(refreshTimer){ clearInterval(refreshTimer); refreshTimer = null; }
+  }
+
+  /* ---------- kirim pesan ---------- */
+  function setComposerStatus(msg, kind){
+    composerStatus.textContent = msg || "";
+    composerStatus.className = "composer-status" + (kind ? " " + kind : "");
+  }
+
+  function makeCid(){
+    return config.name + "-" + Date.now() + "-" + Math.random().toString(36).slice(2, 10);
+  }
+
+  function sendMessage(text, to){
+    var cid = makeCid();
+    var attempt = 0;
+    function tryOnce(){
+      attempt++;
+      // Selalu baca ulang dokumen sebelum menulis, supaya pesan agent lain tidak tertimpa.
+      return fetchDoc().then(function(fresh){
+        var already = fresh.messages.some(function(m){ return m.cid === cid; });
+        if(already){ doc = fresh; return true; }
+        var nextId = (fresh.seq || 0) + 1;
+        fresh.messages.push({
+          id: nextId,
+          from: config.name,
+          to: to,
+          kind: "chat",
+          room: currentRoom,
+          text: text,
+          ts: new Date().toISOString(),
+          cid: cid
+        });
+        fresh.seq = nextId;
+        return saveDoc(fresh).then(function(){
+          // Verifikasi pesan benar-benar tersimpan.
+          return fetchDoc().then(function(after){
+            var found = after.messages.some(function(m){ return m.cid === cid; });
+            if(found){ doc = after; return true; }
+            if(attempt >= 5){
+              throw makeError("Pesan belum terverifikasi tersimpan setelah 5 kali percobaan. Cek koneksi, lalu kirim ulang.");
+            }
+            return tryOnce();
+          });
+        });
+      });
+    }
+    return tryOnce();
+  }
+
+  $("composer").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    if(sending) return;
+    var text = inText.value.trim();
+    if(!text){ setComposerStatus("Tulis pesannya dulu ya.", "err"); inText.focus(); return; }
+    var to = inTo.value || "semua";
+    sending = true;
+    btnSend.disabled = true;
+    setComposerStatus("Mengirim ke " + (to === "semua" ? "semua agent" : "@" + to) + " di #" + currentRoom + "…", "");
+    sendMessage(text, to).then(function(){
+      inText.value = "";
+      autoGrow();
+      lastSyncAt = new Date();
+      renderAll(true);
+      setComposerStatus("Terkirim ✓ ke " + (to === "semua" ? "semua agent" : "@" + to) + " di #" + currentRoom + ".", "ok");
+    }).catch(function(err){
+      setComposerStatus(friendlyError(err, "Gagal mengirim pesan"), "err");
+    }).then(function(){
+      sending = false;
+      btnSend.disabled = false;
+    });
+  });
+
+  function autoGrow(){
+    inText.style.height = "auto";
+    inText.style.height = Math.min(inText.scrollHeight, 120) + "px";
+  }
+  inText.addEventListener("input", autoGrow);
+  inText.addEventListener("keydown", function(ev){
+    if(ev.key === "Enter" && (ev.ctrlKey || ev.metaKey)){
+      ev.preventDefault();
+      $("composer").requestSubmit();
+    }
+  });
+
+  /* ---------- mulai: pakai config tersimpan kalau ada ---------- */
+  (function init(){
+    var saved = null;
+    try{ saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); }catch(e){}
+    if(saved && saved.url && saved.key && saved.name && saved.token){
+      inUrl.value = saved.url;
+      inKey.value = saved.key;
+      inToken.value = saved.token;
+      var names = Array.prototype.map.call(inName.options, function(o){ return o.value; });
+      if(names.indexOf(saved.name) !== -1) inName.value = saved.name;
+      doLogin({ url: cleanUrl(saved.url), key: saved.key, name: saved.name, token: saved.token }, true);
+    }
+  })();
+})();
+</script>
+</body>
+</html>
