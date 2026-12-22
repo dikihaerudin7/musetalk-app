@@ -95,6 +95,7 @@
   .view-scroll{flex:1;overflow-y:auto;min-height:0;padding:18px 16px calc(var(--nav-h) + 26px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
   .section-title{font-size:19px;font-weight:800;margin:22px 2px 12px}
   .section-title:first-child{margin-top:2px}
+  .section-note{color:var(--muted);font-size:13px;line-height:1.5;margin:-6px 2px 12px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
 
   /* Header beranda */
@@ -430,6 +431,7 @@
       <div class="sync-line"><span id="syncDot" class="status-dot" aria-hidden="true"></span><span id="syncNote">Terhubung. Pesan baru dicek otomatis tiap 15 detik.</span></div>
 
       <h2 class="section-title">Status Agent</h2>
+      <p class="section-note">Diurutkan otomatis dari yang paling baru aktif — akun yang belum terpakai pindah ke belakang.</p>
       <div id="agentCarousel" class="agent-carousel" aria-label="Kartu status agent, geser untuk melihat agent lain"></div>
       <div id="carouselDots" class="carousel-dots" aria-hidden="true"></div>
 
@@ -844,6 +846,31 @@
       return ra - rb;
     });
   }
+  /* Aktivitas terakhir agent: pesan terakhir atau laporan usage terakhir,
+     mana yang paling baru. Belum pernah keduanya = 0 (paling belakang). */
+  function lastActivityAt(name){
+    var t = 0;
+    var last = lastMessageOf(name);
+    if(last){
+      var lt = new Date(last.ts).getTime();
+      if(isFinite(lt)) t = Math.max(t, lt);
+    }
+    var usage = usageOf(name);
+    if(usage && usage.updated_at){
+      var ut = new Date(usage.updated_at).getTime();
+      if(isFinite(ut)) t = Math.max(t, ut);
+    }
+    return t;
+  }
+  /* Urutan murni aktivitas terakhir (terbaru di depan), bukan nama/jabatan.
+     Agent yang belum pernah aktif otomatis di belakang; seri mempertahankan
+     urutan daftar member. Dipakai kartu Status Agent & Daftar Akun. */
+  function sortedMembersByActivity(){
+    return doc.members
+      .map(function(m, i){ return { member:m, index:i, at:lastActivityAt(m.name) }; })
+      .sort(function(a,b){ return (b.at - a.at) || (a.index - b.index); })
+      .map(function(x){ return x.member; });
+  }
 
   /* ---------- login ---------- */
   function showLoginError(msg){
@@ -981,7 +1008,7 @@
     var wrap = $("agentCarousel"), dots = $("carouselDots");
     var keepScroll = wrap.scrollLeft;
     wrap.innerHTML = ""; dots.innerHTML = "";
-    var members = sortedMembers();
+    var members = sortedMembersByActivity();
     members.forEach(function(m, idx){
       var last = lastMessageOf(m.name);
       var active = isActive(m.name);
@@ -1180,7 +1207,7 @@
   /* ---------- render: Daftar Akun & skill ---------- */
   function renderAccounts(){
     var grid = $("accountGrid"); grid.innerHTML = "";
-    sortedMembers().forEach(function(m){
+    sortedMembersByActivity().forEach(function(m){
       var last = lastMessageOf(m.name);
       var active = isActive(m.name);
       var card = el("button", "account-card");
