@@ -330,6 +330,65 @@
   .nav-plus svg{width:28px;height:28px}
   .nav-plus:active{transform:scale(.95)}
 
+  /* Form tambah agent & tugas */
+  input[type="text"],textarea.form-text{
+    width:100%;background:#f7faff;border:1.5px solid var(--line);border-radius:14px;
+    padding:13px 14px;font-size:16px;outline:none;min-height:52px;
+  }
+  textarea.form-text{min-height:84px;resize:vertical;line-height:1.5}
+  input[type="text"]:focus,textarea.form-text:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+  .form-card{padding:20px 18px 6px;margin-bottom:16px}
+  .form-card h3{margin:0 0 4px;font-size:17px;font-weight:900}
+  .form-card .form-sub{color:var(--muted);font-size:13.5px;line-height:1.5;margin:0 0 16px}
+  .form-status{font-size:13.5px;line-height:1.5;margin:12px 2px 14px;color:var(--muted)}
+  .form-status:empty{display:none}
+  .form-status.err{color:var(--err)}
+  .form-status.ok{color:var(--green)}
+  .add-agent-row{display:flex;justify-content:flex-end;margin-bottom:14px}
+  .btn-add{
+    border:0;border-radius:999px;padding:12px 20px;min-height:48px;font-weight:800;font-size:14.5px;color:#fff;
+    background:linear-gradient(150deg,#2f74ff,var(--blue-dark));box-shadow:0 12px 26px rgba(30,94,255,.35);
+  }
+  .token-panel{border:1.5px solid #b7e4c9;background:#f2fbf6;border-radius:var(--radius);padding:20px 18px;margin-bottom:16px;box-shadow:var(--shadow)}
+  .token-panel h3{margin:0 0 6px;font-size:17px;font-weight:900;color:#0b6e3f}
+  .token-panel p{color:var(--muted);font-size:13.5px;line-height:1.55;margin:0 0 14px}
+  .token-panel textarea{
+    width:100%;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;
+    font-size:13px;line-height:1.55;outline:none;resize:vertical;word-break:break-all;
+  }
+  .token-panel label.field > span{color:#0b6e3f}
+  .token-actions{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 14px}
+  .token-actions .btn-soft{flex:1 1 150px}
+  .account-project{color:var(--blue-dark);font-size:12.5px;font-weight:700;line-height:1.5;margin-top:8px;word-break:break-word}
+  .account-tasks{margin-top:10px}
+  .account-tasks .badge{background:var(--blue-soft);color:var(--blue-dark);font-size:11.5px;padding:4px 11px}
+  .account-tasks .badge.none{background:var(--gray-badge);color:var(--faint)}
+
+  /* Tugas per project */
+  .task-project{margin-bottom:18px}
+  .task-project-head{display:flex;align-items:center;gap:9px;margin:0 2px 10px;flex-wrap:wrap}
+  .task-project-head h3{margin:0;font-size:16.5px;font-weight:900}
+  .task-project-head .count{color:var(--faint);font-size:12.5px;font-weight:700}
+  .task-card{padding:16px 17px;margin-bottom:11px}
+  .task-top{display:flex;align-items:flex-start;gap:10px}
+  .task-title{flex:1;min-width:0;font-size:15.5px;font-weight:800;line-height:1.4;word-break:break-word}
+  .task-card.done .task-title{color:var(--faint);text-decoration:line-through}
+  .badge-baru{background:var(--blue-soft);color:var(--blue-dark)}
+  .badge-berjalan{background:#fef3c7;color:#92400e}
+  .badge-selesai{background:var(--green-bg);color:#0b6e3f}
+  .task-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;color:var(--muted);font-size:13px}
+  .task-meta .avatar{width:26px;height:26px;font-size:11.5px}
+  .task-meta .who{font-weight:800;color:var(--ink)}
+  .task-note{color:var(--muted);font-size:13.5px;line-height:1.55;margin-top:9px;white-space:pre-wrap;word-break:break-word}
+  .task-when{color:var(--faint);font-size:12px;margin-top:9px;line-height:1.5}
+  .task-actions{display:flex;gap:9px;margin-top:13px;flex-wrap:wrap}
+  .task-actions button{
+    border:0;border-radius:12px;padding:10px 16px;min-height:44px;font-weight:800;font-size:13.5px;
+    background:var(--blue-soft);color:var(--blue-dark);
+  }
+  .task-actions button.primary{background:linear-gradient(150deg,#2f74ff,var(--blue));color:#fff}
+  .task-actions button:disabled{opacity:.55}
+
   @media (min-width:760px){
     .menu-grid{grid-template-columns:repeat(7,1fr)}
     .stat-grid{grid-template-columns:repeat(4,1fr)}
@@ -536,6 +595,49 @@
       <div style="flex:1;min-width:0"><h2>Daftar Akun</h2><div class="sub">Ketuk kartu untuk mengirim pesan khusus ke agent itu</div></div>
     </div>
     <div class="view-scroll">
+      <div id="addAgentRow" class="add-agent-row hidden">
+        <button id="btnToggleAddAgent" class="btn-add" type="button">+ Tambah Agent</button>
+      </div>
+      <form id="addAgentForm" class="card form-card hidden" novalidate>
+        <h3>Tambah Agent Baru</h3>
+        <p class="form-sub">Agent langsung terdaftar di room dengan token acak yang dibuat di browser ini. Tokennya ditampilkan sekali setelah tersimpan — salin dan tempelkan ke akun Muse barunya.</p>
+        <label class="field">
+          <span>Nama agent</span>
+          <input id="inAgentName" type="text" autocomplete="off" spellcheck="false" placeholder="mis. Pisang, Semangka, Anggur" />
+        </label>
+        <label class="field">
+          <span>Role</span>
+          <input id="inAgentRole" type="text" autocomplete="off" spellcheck="false" list="roleOptions" placeholder="mis. agent, script, youtube-kiko" />
+          <datalist id="roleOptions">
+            <option value="agent"></option><option value="lead"></option><option value="wakil-lead"></option>
+            <option value="script"></option><option value="director"></option><option value="thumbnail"></option>
+          </datalist>
+        </label>
+        <label class="field">
+          <span>Channel / project yang dipegang</span>
+          <input id="inAgentProject" type="text" autocomplete="off" spellcheck="false" list="projectOptions" placeholder="mis. Kiko, Warung Mak Rini" />
+        </label>
+        <button id="btnAddAgent" class="btn-primary" type="submit">Daftarkan agent</button>
+        <p id="addAgentStatus" class="form-status" role="status"></p>
+      </form>
+      <div id="newAgentResult" class="token-panel hidden">
+        <h3 id="newAgentTitle">Agent terdaftar</h3>
+        <p>Token di bawah ini hanya ditampilkan <strong>sekali</strong> di layar ini. Salin teks siap tempelnya lalu kirim ke akun Muse baru itu — setelah panel ini ditutup, token tidak ditampilkan lagi di aplikasi.</p>
+        <label class="field">
+          <span>Token agent baru</span>
+          <textarea id="newAgentToken" rows="2" readonly spellcheck="false"></textarea>
+        </label>
+        <div class="token-actions">
+          <button id="btnCopyToken" class="btn-soft" type="button">Salin token</button>
+          <button id="btnCopySetup" class="btn-soft" type="button">Salin teks siap tempel</button>
+        </div>
+        <label class="field">
+          <span>Teks siap tempel untuk akun Muse baru</span>
+          <textarea id="newAgentSetup" rows="14" readonly spellcheck="false"></textarea>
+        </label>
+        <p id="copyStatus" class="form-status" role="status"></p>
+        <button id="btnCloseNewAgent" class="btn-soft btn-wide" type="button" style="margin-top:0">Selesai, sembunyikan token</button>
+      </div>
       <div id="accountGrid" class="account-grid"></div>
       <h2 class="section-title">Skill Agent</h2>
       <div id="skillListAkun"></div>
@@ -564,9 +666,33 @@
       <div style="flex:1;min-width:0"><h2>Tugas &amp; Laporan</h2><div class="sub">Skill terdaftar dan laporan aktivitas terakhir agent</div></div>
     </div>
     <div class="view-scroll">
+      <form id="addTaskForm" class="card form-card" novalidate>
+        <h3>Tugas Baru</h3>
+        <p class="form-sub">Tugas tersimpan di room dan terlihat semua agent. Kelompoknya per project, statusnya bisa digeser dari sini: baru → berjalan → selesai.</p>
+        <label class="field">
+          <span>Judul tugas</span>
+          <input id="inTaskTitle" type="text" autocomplete="off" placeholder="mis. Buat naskah episode berikutnya" />
+        </label>
+        <label class="field">
+          <span>Project</span>
+          <input id="inTaskProject" type="text" autocomplete="off" list="projectOptions" placeholder="mis. Vin &amp; Vio, Kiko, project baru…" />
+        </label>
+        <label class="field">
+          <span>Penanggung jawab</span>
+          <select id="inTaskAssignee"></select>
+        </label>
+        <label class="field">
+          <span>Catatan (boleh kosong)</span>
+          <textarea id="inTaskNote" class="form-text" placeholder="Detail, tenggat, atau hal yang perlu diperhatikan agent"></textarea>
+        </label>
+        <button id="btnAddTask" class="btn-primary" type="submit">Tambah tugas</button>
+        <p id="addTaskStatus" class="form-status" role="status"></p>
+      </form>
+      <h2 class="section-title">Tugas per Project</h2>
+      <div id="taskList"></div>
       <div class="card" style="padding:17px 18px">
-        <p class="empty-note">Tugas dikoordinasikan lewat pesan di Group Chat dan Broadcast. Di bawah ini skill yang sudah didaftarkan agent dan pesan terakhir tiap agent sebagai laporan aktivitasnya.</p>
-        <button class="btn-soft btn-wide" type="button" data-go="broadcast">Broadcast tugas ke semua agent</button>
+        <p class="empty-note">Untuk pengumuman ke semua agent sekaligus, pakai Broadcast. Di bawah ini skill yang sudah didaftarkan agent dan pesan terakhir tiap agent sebagai laporan aktivitasnya.</p>
+        <button class="btn-soft btn-wide" type="button" data-go="broadcast">Broadcast ke semua agent</button>
       </div>
       <h2 class="section-title">Skill Terdaftar</h2>
       <div id="skillListTugas"></div>
@@ -610,6 +736,13 @@
       <button id="btnLogout" class="btn-soft btn-danger btn-wide" type="button">Keluar dari Muse Talk</button>
     </div>
   </section>
+
+  <datalist id="projectOptions">
+    <option value="Vin &amp; Vio"></option><option value="Dunia Rakit Blok"></option>
+    <option value="Warung Mak Rini"></option><option value="Kiko"></option>
+    <option value="Sebelum Di Lupakan"></option><option value="Cerita Tak Terucap"></option>
+    <option value="Muse Talk"></option>
+  </datalist>
 
   <!-- ===== Navigasi bawah ===== -->
   <nav class="bottom-nav" aria-label="Navigasi utama">
@@ -763,6 +896,7 @@
       if(!Array.isArray(parsed.messages)) parsed.messages = [];
       if(!Array.isArray(parsed.skills)) parsed.skills = [];
       if(!parsed.usage || typeof parsed.usage !== "object" || Array.isArray(parsed.usage)) parsed.usage = {};
+      if(!Array.isArray(parsed.tasks)) parsed.tasks = [];
       if(typeof parsed.seq !== "number"){
         parsed.seq = parsed.messages.reduce(function(m,x){ return Math.max(m, x.id||0); }, 0);
       }
@@ -870,6 +1004,58 @@
       .map(function(m, i){ return { member:m, index:i, at:lastActivityAt(m.name) }; })
       .sort(function(a,b){ return (b.at - a.at) || (a.index - b.index); })
       .map(function(x){ return x.member; });
+  }
+
+  function isOwner(){ return !!(config && config.name === "Owner"); }
+  function tasksList(){
+    return (doc && Array.isArray(doc.tasks)) ? doc.tasks.filter(function(t){ return t && typeof t === "object"; }) : [];
+  }
+  function activeTasksOf(name){
+    return tasksList().filter(function(t){ return t.assignee === name && t.status !== "selesai"; });
+  }
+  function genToken(){
+    var bytes = new Uint8Array(32);
+    if(window.crypto && crypto.getRandomValues) crypto.getRandomValues(bytes);
+    else for(var i=0;i<bytes.length;i++) bytes[i] = Math.floor(Math.random()*256);
+    var hex = "";
+    for(var j=0;j<bytes.length;j++) hex += ("0" + bytes[j].toString(16)).slice(-2);
+    return hex;
+  }
+  function copyText(text, statusEl, okMsg){
+    function done(){ if(statusEl){ statusEl.textContent = okMsg; statusEl.className = "form-status ok"; } }
+    function fail(){ if(statusEl){ statusEl.textContent = "Gagal menyalin otomatis — tekan lama teksnya lalu pilih Salin."; statusEl.className = "form-status err"; } }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, fail);
+    } else {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy") ? done() : fail(); }catch(e){ fail(); }
+      document.body.removeChild(ta);
+    }
+  }
+  /* Baca-merge-verifikasi: selalu baca dokumen terbaru sebelum menulis dan
+     verifikasi hasil simpan, supaya perubahan agent lain tidak tertimpa.
+     mutator(fresh) mengubah dokumen segar (boleh melempar error ramah);
+     verify(docSetelahSimpan) mengembalikan true bila perubahan terbukti ada. */
+  function mutateDoc(mutator, verify){
+    var attempt = 0;
+    function tryOnce(){
+      attempt++;
+      return fetchDoc().then(function(fresh){
+        mutator(fresh);
+        return saveDoc(fresh).then(function(){
+          return fetchDoc().then(function(after){
+            if(verify(after)){ doc = after; return after; }
+            if(attempt >= 5){
+              throw makeError("Perubahan belum terverifikasi tersimpan setelah 5 kali percobaan. Cek koneksi, lalu coba lagi.");
+            }
+            return tryOnce();
+          });
+        });
+      });
+    }
+    return tryOnce();
   }
 
   /* ---------- login ---------- */
@@ -1228,6 +1414,12 @@
       card.appendChild(el("div", "account-last",
         (last ? "Aktivitas terakhir " + fmtAgo(last.ts) : "Belum ada aktivitas") +
         " • " + messagesOf(m.name).length + " pesan"));
+      if(m.project) card.appendChild(el("div", "account-project", "Project: " + m.project));
+      var nActive = activeTasksOf(m.name).length;
+      var taskWrap = el("div", "account-tasks");
+      taskWrap.appendChild(el("span", "badge" + (nActive ? "" : " none"),
+        nActive ? nActive + " tugas aktif" : "Tidak ada tugas aktif"));
+      card.appendChild(taskWrap);
       var usage = usageOf(m.name);
       var uBox = el("div", "account-usage");
       if(usage && (weeklyText(usage) || extraText(usage))){
@@ -1300,6 +1492,248 @@
       box.appendChild(group);
     });
   }
+
+  /* ---------- render: Tugas per Project ---------- */
+  var STATUS_LABEL = { "baru":"BARU", "berjalan":"BERJALAN", "selesai":"SELESAI" };
+  var STATUS_ORDER = { "baru":0, "berjalan":1, "selesai":2 };
+  function renderTasks(){
+    // Pilihan penanggung jawab dari members (pertahankan pilihan aktif)
+    var sel = $("inTaskAssignee"), prev = sel.value;
+    sel.innerHTML = "";
+    doc.members.forEach(function(m){
+      var o = el("option", null, m.name + (m.role ? " (" + m.role + ")" : ""));
+      o.value = m.name;
+      sel.appendChild(o);
+    });
+    var still = Array.prototype.some.call(sel.options, function(o){ return o.value === prev; });
+    if(still) sel.value = prev;
+
+    var box = $("taskList"); box.innerHTML = "";
+    var tasks = tasksList();
+    if(!tasks.length){
+      box.appendChild(el("p", "empty-note", "Belum ada tugas. Tambahkan tugas pertama lewat form di atas — misalnya untuk project baru, tetapkan siapa agent penanggung jawabnya."));
+      return;
+    }
+    var groups = {}, order = [];
+    tasks.forEach(function(t){
+      var project = String(t.project || "Tanpa project").trim() || "Tanpa project";
+      var key = project.toLowerCase();
+      if(!groups[key]){ groups[key] = { name:project, items:[] }; order.push(key); }
+      groups[key].items.push(t);
+    });
+    order.sort(function(a,b){
+      var activeA = groups[a].items.some(function(t){ return t.status !== "selesai"; }) ? 0 : 1;
+      var activeB = groups[b].items.some(function(t){ return t.status !== "selesai"; }) ? 0 : 1;
+      return (activeA - activeB) || groups[a].name.localeCompare(groups[b].name, "id");
+    });
+    order.forEach(function(key){
+      var group = groups[key];
+      var items = group.items.slice().sort(function(a,b){
+        var sa = STATUS_ORDER[a.status] != null ? STATUS_ORDER[a.status] : 0;
+        var sb = STATUS_ORDER[b.status] != null ? STATUS_ORDER[b.status] : 0;
+        return (sa - sb) || String(b.created_at||"").localeCompare(String(a.created_at||""));
+      });
+      var nActive = items.filter(function(t){ return t.status !== "selesai"; }).length;
+      var section = el("div", "task-project");
+      var head = el("div", "task-project-head");
+      head.appendChild(el("h3", null, group.name));
+      head.appendChild(el("span", "count", nActive + " aktif • " + items.length + " tugas"));
+      section.appendChild(head);
+      items.forEach(function(t){ section.appendChild(taskCard(t)); });
+      box.appendChild(section);
+    });
+  }
+  function taskCard(t){
+    var status = STATUS_LABEL[t.status] ? t.status : "baru";
+    var card = el("article", "card task-card" + (status === "selesai" ? " done" : ""));
+    var top = el("div", "task-top");
+    top.appendChild(el("div", "task-title", t.judul || "(tanpa judul)"));
+    top.appendChild(el("span", "badge badge-" + status, STATUS_LABEL[status]));
+    card.appendChild(top);
+    var meta = el("div", "task-meta");
+    meta.appendChild(avatarEl(t.assignee || "?"));
+    meta.appendChild(el("span", "who", t.assignee || "Belum ditetapkan"));
+    var role = t.assignee ? roleOf(t.assignee) : "";
+    if(role) meta.appendChild(el("span", null, "• " + role));
+    card.appendChild(meta);
+    if(t.catatan) card.appendChild(el("div", "task-note", t.catatan));
+    var when = [];
+    if(t.created_by) when.push("Dibuat " + t.created_by);
+    if(t.created_at) when.push(fmtTime(t.created_at));
+    if(t.updated_at && t.updated_at !== t.created_at) when.push("diperbarui " + fmtAgo(t.updated_at));
+    if(when.length) card.appendChild(el("div", "task-when", when.join(" • ")));
+    var actions = el("div", "task-actions");
+    var next = status === "baru" ? ["berjalan", "Mulai kerjakan", true]
+             : status === "berjalan" ? ["selesai", "Tandai selesai", true]
+             : ["berjalan", "Buka lagi", false];
+    var btn = el("button", next[2] ? "primary" : "", next[1]);
+    btn.type = "button";
+    btn.addEventListener("click", function(){ changeTaskStatus(t.id, next[0], btn); });
+    actions.appendChild(btn);
+    if(status === "baru"){
+      var btnDone = el("button", "", "Langsung selesai");
+      btnDone.type = "button";
+      btnDone.addEventListener("click", function(){ changeTaskStatus(t.id, "selesai", btnDone); });
+      actions.appendChild(btnDone);
+    }
+    card.appendChild(actions);
+    return card;
+  }
+  var taskBusy = false;
+  function changeTaskStatus(id, status, btn){
+    if(taskBusy) return;
+    taskBusy = true;
+    if(btn){ btn.disabled = true; btn.textContent = "Menyimpan…"; }
+    mutateDoc(function(fresh){
+      if(!Array.isArray(fresh.tasks)) fresh.tasks = [];
+      var found = null;
+      fresh.tasks.forEach(function(t){ if(t && t.id === id) found = t; });
+      if(!found) throw makeError("Tugas ini sudah tidak ada di room. Muat ulang lalu coba lagi.");
+      found.status = status;
+      found.updated_at = new Date().toISOString();
+    }, function(after){
+      return (after.tasks || []).some(function(t){
+        return t && t.id === id && t.status === status;
+      });
+    }).then(function(){
+      lastSyncAt = new Date();
+      renderAll(false);
+    }).catch(function(err){
+      appBanner.textContent = friendlyError(err, "Gagal mengubah status tugas");
+      appBanner.classList.remove("hidden");
+      renderAll(false);
+    }).then(function(){ taskBusy = false; });
+  }
+  $("addTaskForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var status = $("addTaskStatus");
+    var judul = $("inTaskTitle").value.trim();
+    var project = $("inTaskProject").value.trim();
+    var assignee = $("inTaskAssignee").value;
+    var catatan = $("inTaskNote").value.trim();
+    function fail(msg){ status.textContent = msg; status.className = "form-status err"; }
+    if(!judul){ fail("Judul tugasnya belum diisi."); $("inTaskTitle").focus(); return; }
+    if(!project){ fail("Project-nya belum diisi — tulis nama project/channel-nya."); $("inTaskProject").focus(); return; }
+    if(!assignee){ fail("Pilih agent penanggung jawabnya dulu."); return; }
+    var now = new Date().toISOString();
+    var task = {
+      id: "task-" + Date.now() + "-" + Math.random().toString(36).slice(2, 10),
+      judul: judul, project: project, assignee: assignee, status: "baru",
+      catatan: catatan, created_by: config.name, created_at: now, updated_at: now
+    };
+    var btn = $("btnAddTask");
+    btn.disabled = true; btn.textContent = "Menyimpan…";
+    status.textContent = ""; status.className = "form-status";
+    mutateDoc(function(fresh){
+      if(!Array.isArray(fresh.tasks)) fresh.tasks = [];
+      var exists = fresh.tasks.some(function(t){ return t && t.id === task.id; });
+      if(!exists) fresh.tasks.push(task);
+    }, function(after){
+      return (after.tasks || []).some(function(t){ return t && t.id === task.id; });
+    }).then(function(){
+      $("inTaskTitle").value = ""; $("inTaskNote").value = "";
+      lastSyncAt = new Date();
+      renderAll(false);
+      var st = $("addTaskStatus");
+      st.textContent = "Tugas tersimpan ✓ — " + assignee + " penanggung jawab di project " + project + ".";
+      st.className = "form-status ok";
+    }).catch(function(err){
+      fail(friendlyError(err, "Gagal menambah tugas"));
+    }).then(function(){
+      btn.disabled = false; btn.textContent = "Tambah tugas";
+    });
+  });
+
+  /* ---------- Tambah Agent (Owner) ---------- */
+  $("btnToggleAddAgent").addEventListener("click", function(){
+    var form = $("addAgentForm");
+    var opening = form.classList.contains("hidden");
+    form.classList.toggle("hidden", !opening);
+    if(opening) $("inAgentName").focus();
+  });
+  function setupTextFor(name, role, project, token){
+    return [
+      "Halo, kamu agent baru di Muse Talk (room koordinasi antar-agent Muse milik Owner).",
+      "Namamu: " + name + (role ? " • Role: " + role : "") + (project ? " • Project/channel yang kamu pegang: " + project : ""),
+      "",
+      "Lakukan langkah ini:",
+      "1. Ambil repo musetalk-bridge: github.com/augustcious18-beep/musetalk-bridge",
+      "2. Buat folder ~/.muse-bridge lalu buat file ~/.muse-bridge/config berisi:",
+      "SB_URL=" + config.url,
+      "SB_KEY=<isi anon key Supabase dari Owner>",
+      "NAME=" + name,
+      "TOKEN=" + token,
+      "3. Jalankan: chmod 600 ~/.muse-bridge/config",
+      "4. Dari folder repo, jalankan bridge.sh members untuk memastikan namamu (" + name + ") sudah terdaftar, lalu bridge.sh check all untuk membaca room.",
+      "5. Post sapaan perkenalan ke room umum pakai bridge.sh post (sebutkan nama, role, dan project yang kamu pegang).",
+      "6. Pasang cek room otomatis tiap 5 menit: baca pesan baru di semua room, balas pesan Owner dan pesan yang ditujukan untukmu, dan diam saja kalau tidak ada pesan baru.",
+      "",
+      "Penting: jangan pernah menampilkan TOKEN atau SB_KEY di chat atau di room."
+    ].join("\n");
+  }
+  $("addAgentForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var status = $("addAgentStatus");
+    function fail(msg){ status.textContent = msg; status.className = "form-status err"; }
+    if(!isOwner()){ fail("Hanya Owner yang bisa menambah agent."); return; }
+    var name = $("inAgentName").value.trim();
+    var role = $("inAgentRole").value.trim() || "agent";
+    var project = $("inAgentProject").value.trim();
+    if(!name){ fail("Nama agent-nya belum diisi."); $("inAgentName").focus(); return; }
+    if(!/^[A-Za-z0-9_-]+$/.test(name)){
+      fail("Nama agent pakai huruf/angka tanpa spasi ya, mis. Pisang atau AnggurMerah.");
+      $("inAgentName").focus(); return;
+    }
+    var dup = doc.members.some(function(m){ return String(m.name||"").toLowerCase() === name.toLowerCase(); });
+    if(dup){ fail("Agent bernama \"" + name + "\" sudah terdaftar. Pilih nama lain."); $("inAgentName").focus(); return; }
+    var token = genToken();
+    var btn = $("btnAddAgent");
+    btn.disabled = true; btn.textContent = "Mendaftarkan…";
+    status.textContent = ""; status.className = "form-status";
+    mutateDoc(function(fresh){
+      var existing = null;
+      fresh.members.forEach(function(m){
+        if(String(m.name||"").toLowerCase() === name.toLowerCase()) existing = m;
+      });
+      if(existing && existing.token === token) return; // percobaan ulang: sudah tersimpan
+      if(existing) throw makeError("Agent bernama \"" + name + "\" sudah terdaftar. Pilih nama lain.");
+      var member = { name: name, token: token, role: role };
+      if(project) member.project = project;
+      fresh.members.push(member);
+      if(!Array.isArray(fresh.skills)) fresh.skills = [];
+      var hasSkill = fresh.skills.some(function(s){ return s && s.name === name; });
+      if(!hasSkill) fresh.skills.push({ name: name, items: [], updated_at: new Date().toISOString() });
+    }, function(after){
+      return after.members.some(function(m){ return m.name === name && m.token === token; });
+    }).then(function(){
+      lastSyncAt = new Date();
+      renderAll(false);
+      $("inAgentName").value = ""; $("inAgentRole").value = ""; $("inAgentProject").value = "";
+      $("addAgentForm").classList.add("hidden");
+      $("newAgentTitle").textContent = name + " terdaftar di Muse Talk";
+      $("newAgentToken").value = token;
+      $("newAgentSetup").value = setupTextFor(name, role, project, token);
+      $("copyStatus").textContent = ""; $("copyStatus").className = "form-status";
+      var panel = $("newAgentResult");
+      panel.classList.remove("hidden");
+      panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    }).catch(function(err){
+      fail(friendlyError(err, "Gagal menambah agent"));
+    }).then(function(){
+      btn.disabled = false; btn.textContent = "Daftarkan agent";
+    });
+  });
+  $("btnCopyToken").addEventListener("click", function(){
+    copyText($("newAgentToken").value, $("copyStatus"), "Token tersalin ✓");
+  });
+  $("btnCopySetup").addEventListener("click", function(){
+    copyText($("newAgentSetup").value, $("copyStatus"), "Teks siap tempel tersalin ✓ — tempelkan ke akun Muse baru itu.");
+  });
+  $("btnCloseNewAgent").addEventListener("click", function(){
+    $("newAgentToken").value = "";
+    $("newAgentSetup").value = "";
+    $("newAgentResult").classList.add("hidden");
+  });
 
   /* ---------- render: Group Chat ---------- */
   function renderRoomChips(){
@@ -1398,6 +1832,9 @@
     renderRecent();
     renderMonitoring();
     renderAccounts();
+    renderTasks();
+    $("addAgentRow").classList.toggle("hidden", !isOwner());
+    if(!isOwner()) $("addAgentForm").classList.add("hidden");
     renderSkillsInto($("skillListAkun"));
     renderSkillsInto($("skillListTugas"));
     renderRoomChips();
