@@ -1497,34 +1497,6 @@
         "Total pesan: " + messagesOf(m.name).length +
         "  •  Sync terakhir: " + (lastSyncAt ? fmtTime(lastSyncAt.toISOString()) : "—") +
         ((usage && usage.updated_at) ? "  •  Usage diperbarui: " + fmtTime(usage.updated_at) : "")));
-      if(isOwner() && m.name !== "Owner"){
-        var delBtn = el("button", "agent-private-btn", "Hapus agent " + m.name);
-        delBtn.type = "button";
-        delBtn.style.color = "#dc2626";
-        (function(agentName){
-          delBtn.addEventListener("click", function(){
-            var ketik = window.prompt("Hapus agent " + agentName + " dari Markas? Token dan kunci publiknya ikut terhapus, riwayat pesannya tetap ada. Ketik nama agent untuk konfirmasi:");
-            if(ketik !== agentName) return;
-            delBtn.disabled = true; delBtn.textContent = "Menghapus…";
-            mutateDoc(function(fresh){
-              fresh.members = fresh.members.filter(function(x){ return x.name !== agentName; });
-              if(Array.isArray(fresh.skills)) fresh.skills = fresh.skills.filter(function(s){ return !s || s.name !== agentName; });
-              if(fresh.usage && typeof fresh.usage === "object") delete fresh.usage[agentName];
-              if(fresh.pubkeys && typeof fresh.pubkeys === "object") delete fresh.pubkeys[agentName];
-            }, function(after){
-              return !after.members.some(function(x){ return x.name === agentName; });
-            }).then(function(){
-              lastSyncAt = new Date();
-              renderAll(false);
-            }).catch(function(err){
-              delBtn.disabled = false;
-              delBtn.textContent = "Hapus agent " + agentName;
-              window.alert(friendlyError(err, "Gagal menghapus agent"));
-            });
-          });
-        })(m.name);
-        card.appendChild(delBtn);
-      }
       if(config && m.name !== config.name){
         var privBtn = el("button", "agent-private-btn", "Chat pribadi dengan " + m.name);
         privBtn.type = "button";
@@ -1744,6 +1716,36 @@
         uBox.appendChild(el("div", "u-sub", "Weekly & token tambahan: belum dilaporkan agent"));
       }
       card.appendChild(uBox);
+      if(isOwner() && m.name !== "Owner"){
+        var delBtn = el("span", "badge", "Hapus agent");
+        delBtn.style.color = "#dc2626";
+        delBtn.style.cursor = "pointer";
+        delBtn.style.marginTop = "8px";
+        delBtn.style.display = "inline-block";
+        (function(agentName, btn){
+          btn.addEventListener("click", function(ev){
+            ev.stopPropagation();
+            var ketik = window.prompt("Hapus agent " + agentName + " dari Markas? Token dan kunci publiknya ikut terhapus, riwayat pesannya tetap ada. Ketik nama agent untuk konfirmasi:");
+            if(ketik !== agentName) return;
+            btn.textContent = "Menghapus…";
+            mutateDoc(function(fresh){
+              fresh.members = fresh.members.filter(function(x){ return x.name !== agentName; });
+              if(Array.isArray(fresh.skills)) fresh.skills = fresh.skills.filter(function(s){ return !s || s.name !== agentName; });
+              if(fresh.usage && typeof fresh.usage === "object") delete fresh.usage[agentName];
+              if(fresh.pubkeys && typeof fresh.pubkeys === "object") delete fresh.pubkeys[agentName];
+            }, function(after){
+              return !after.members.some(function(x){ return x.name === agentName; });
+            }).then(function(){
+              lastSyncAt = new Date();
+              renderAll(false);
+            }).catch(function(err){
+              btn.textContent = "Hapus agent";
+              window.alert(friendlyError(err, "Gagal menghapus agent"));
+            });
+          });
+        })(m.name, delBtn);
+        card.appendChild(delBtn);
+      }
       card.addEventListener("click", function(){
         if(config && m.name === config.name){ openChat(currentRoom); return; }
         openPrivate(m.name);
