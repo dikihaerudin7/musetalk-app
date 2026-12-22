@@ -407,6 +407,83 @@
     .composer select{flex-basis:104px;font-size:12.5px;padding-left:11px}
     .account-card .avatar{width:70px;height:70px;font-size:27px}
   }
+  /* Avatar buah */
+  .avatar.emoji{font-size:1.35em;line-height:1}
+  .agent-top .avatar.emoji{font-size:38px}
+  .account-card .avatar.emoji{font-size:46px}
+  .msg-row .avatar.emoji{font-size:23px}
+  .bubble-head .avatar.emoji{font-size:15px}
+  .setting-row .avatar.emoji{font-size:25px}
+  .chat-head .avatar.emoji{font-size:26px}
+  .task-meta .avatar.emoji{font-size:15px}
+  .bubble-name.clickable{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+  .agent-private-btn{
+    margin-top:14px;border:1.5px solid rgba(255,255,255,.65);background:rgba(255,255,255,.16);color:#fff;
+    border-radius:999px;padding:9px 18px;min-height:42px;font-weight:800;font-size:13.5px;
+  }
+  .agent-private-btn:active{background:rgba(255,255,255,.3)}
+
+  /* Pengumuman terpin */
+  .pinned-bar{
+    display:flex;gap:11px;align-items:flex-start;background:#fff8e1;border:1.5px solid #f2d57e;
+    border-radius:18px;padding:13px 15px;margin:14px 2px 4px;box-shadow:0 6px 18px rgba(180,130,0,.10);
+  }
+  .chat-pinned{margin:2px 12px 10px;flex:0 0 auto}
+  .pinned-icon{font-size:18px;line-height:1.3;flex:0 0 auto}
+  .pinned-body{flex:1;min-width:0}
+  .pinned-label{font-size:11px;font-weight:900;letter-spacing:.05em;color:#92600a;text-transform:uppercase}
+  .pinned-text{font-size:14.5px;line-height:1.5;white-space:pre-wrap;word-break:break-word;margin-top:2px}
+  .pinned-meta{color:#a07c2c;font-size:12px;margin-top:4px}
+  .pinned-edit{border:0;background:transparent;color:#92600a;font-weight:800;font-size:13px;padding:8px 6px;min-height:40px;flex:0 0 auto}
+  .pinned-form{margin:14px 2px 4px;padding:18px}
+  .pinned-form h3{margin:0 0 12px;font-size:16px;font-weight:900}
+  .pinned-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:4px}
+  .pinned-actions .btn-primary{flex:1 1 160px;width:auto}
+  .pinned-actions .btn-soft{flex:0 1 auto}
+
+  /* Lampiran & pratinjau file */
+  .btn-attach{
+    flex:0 0 auto;border:0;border-radius:50%;width:48px;height:48px;color:var(--blue-dark);
+    background:var(--blue-soft);display:grid;place-items:center;
+  }
+  .btn-attach:disabled{opacity:.55}
+  .btn-attach svg{width:22px;height:22px}
+  .msg-img{display:block;max-width:100%;width:280px;border-radius:14px;margin-top:6px}
+  .msg-file{
+    display:inline-flex;gap:8px;align-items:center;margin-top:6px;padding:9px 13px;border-radius:12px;
+    background:rgba(30,94,255,.12);color:var(--blue-dark);font-weight:700;font-size:13.5px;
+    text-decoration:none;word-break:break-all;
+  }
+  .msg.mine .msg-file{background:rgba(255,255,255,.25);color:#fff}
+
+  /* Chat pribadi */
+  .private-head-avatar{width:48px;height:48px;font-size:20px}
+  .private-row{cursor:pointer}
+
+  /* Jadwal tayang */
+  input[type="time"]{
+    width:100%;background:#f7faff;border:1.5px solid var(--line);border-radius:14px;
+    padding:13px 14px;font-size:16px;outline:none;min-height:52px;
+  }
+  input[type="time"]:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+  .schedule-card{display:flex;gap:14px;align-items:center;padding:16px 18px;margin-bottom:11px}
+  .schedule-time{font-size:22px;font-weight:900;color:var(--blue-dark);white-space:nowrap}
+  .schedule-body{flex:1;min-width:0}
+  .schedule-channel{font-weight:900;font-size:15.5px;word-break:break-word}
+  .schedule-meta{color:var(--muted);font-size:13px;line-height:1.5;margin-top:2px;word-break:break-word}
+  .schedule-del{border:0;background:#fdecea;color:var(--err);border-radius:12px;padding:10px 14px;min-height:44px;font-weight:800;font-size:13px;flex:0 0 auto}
+  .schedule-del:disabled{opacity:.55}
+
+  /* Laporan harian */
+  .report-day{font-size:16.5px;font-weight:900;margin:20px 2px 10px}
+  .report-day:first-child{margin-top:2px}
+  .report-card{padding:16px 18px;margin-bottom:11px}
+  .report-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:8px}
+  .report-head .avatar{width:30px;height:30px;font-size:13px}
+  .report-name{font-weight:900;font-size:14.5px}
+  .report-when{color:var(--faint);font-size:12px;margin-left:auto}
+  .report-text{font-size:14.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+
   @media (prefers-reduced-motion:reduce){
     .messages{scroll-behavior:auto}
     .icon-circle.spinning svg{animation:none}
@@ -492,6 +569,8 @@
       </div>
       <div class="sync-line"><span id="syncDot" class="status-dot" aria-hidden="true"></span><span id="syncNote">Terhubung. Pesan baru dicek otomatis tiap 15 detik.</span></div>
 
+      <div id="pinnedHome"></div>
+
       <h2 class="section-title">Status Agent</h2>
       <p class="section-note">Diurutkan otomatis dari yang paling baru aktif — akun yang belum terpakai pindah ke belakang.</p>
       <div id="agentCarousel" class="agent-carousel" aria-label="Kartu status agent, geser untuk melihat agent lain"></div>
@@ -526,6 +605,18 @@
         <button class="menu-item" type="button" data-go="tugas">
           <span class="menu-tile" style="background:linear-gradient(145deg,#2f74ff,#1748c9)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 2h6a1 1 0 0 1 1 1v1h3a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h3V3a1 1 0 0 1 1-1zm0 4H6v14h12V6h-3v1H9zM8 11h8v2H8zm0 4h5v2H8z"/></svg></span>
           <span>Tugas &amp; Laporan</span>
+        </button>
+        <button class="menu-item" type="button" data-go="pribadi">
+          <span class="menu-tile" style="background:linear-gradient(145deg,#12a594,#0b6e5f)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 1 7 7c0 2.4-1.2 4.5-3 5.8V17a3 3 0 0 1-3 3h-2a3 3 0 0 1-3-3v-2.2C6.2 13.5 5 11.4 5 9a7 7 0 0 1 7-7z"/><circle cx="9" cy="9" r="1.2" fill="#fff"/><circle cx="15" cy="9" r="1.2" fill="#fff"/></svg></span>
+          <span>Chat Pribadi</span>
+        </button>
+        <button class="menu-item" type="button" data-go="jadwal">
+          <span class="menu-tile" style="background:linear-gradient(145deg,#f59e0b,#d97706)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span>
+          <span>Jadwal Tayang</span>
+        </button>
+        <button class="menu-item" type="button" data-go="laporan">
+          <span class="menu-tile" style="background:linear-gradient(145deg,#e05299,#b8326e)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm8 1.5V8h4.5zM8 12h8v2H8zm0 4h8v2H8z"/></svg></span>
+          <span>Laporan Harian</span>
         </button>
       </div>
 
@@ -574,12 +665,17 @@
       </button>
     </div>
     <div id="roomChips" class="room-chips" aria-label="Pilih room"></div>
+    <div id="pinnedChat"></div>
     <div id="messages" class="messages" aria-live="polite"></div>
     <form id="composer" class="composer">
       <div class="composer-bar">
         <select id="inTo" aria-label="Kirim ke">
           <option value="semua">Semua</option>
         </select>
+        <button id="btnAttach" class="btn-attach" type="button" title="Kirim gambar/file (maks 10 MB)" aria-label="Kirim gambar atau file">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.4 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.2-9.19a4 4 0 1 1 5.65 5.66l-9.2 9.19a2 2 0 0 1-2.82-2.83l8.49-8.48"/></svg>
+        </button>
+        <input id="inFile" type="file" class="hidden" aria-label="Pilih gambar atau file" />
         <textarea id="inText" rows="1" placeholder="Tulis pesan..." aria-label="Isi pesan"></textarea>
         <button id="btnSend" class="btn-send" type="submit" title="Kirim" aria-label="Kirim pesan">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21.85 12 3.4 3.6l-.01 6.53L14 12 3.39 13.87z"/></svg>
@@ -595,7 +691,7 @@
       <button class="icon-circle" type="button" data-go="beranda" title="Kembali" aria-label="Kembali ke Beranda">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
       </button>
-      <div style="flex:1;min-width:0"><h2>Daftar Akun</h2><div class="sub">Ketuk kartu untuk mengirim pesan khusus ke agent itu</div></div>
+      <div style="flex:1;min-width:0"><h2>Daftar Akun</h2><div class="sub">Ketuk kartu untuk membuka chat pribadi dengan agent itu</div></div>
     </div>
     <div class="view-scroll">
       <div id="addAgentRow" class="add-agent-row hidden">
@@ -704,6 +800,105 @@
     </div>
   </section>
 
+  <!-- ===== Chat Pribadi ===== -->
+  <section id="view-pribadi" class="view" aria-label="Chat Pribadi">
+    <div id="privateListWrap" style="display:flex;flex-direction:column;flex:1;min-height:0">
+      <div class="screen-head">
+        <button class="icon-circle" type="button" data-go="beranda" title="Kembali" aria-label="Kembali ke Beranda">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+        </button>
+        <div style="flex:1;min-width:0"><h2>Chat Pribadi</h2><div class="sub">Pilih agent — pesan pribadi tidak tampil di room umum</div></div>
+      </div>
+      <div class="view-scroll">
+        <div id="privateList" class="msg-rows"></div>
+      </div>
+    </div>
+    <div id="privateThreadWrap" class="hidden" style="display:flex;flex-direction:column;flex:1;min-height:0">
+      <div class="chat-head">
+        <button id="btnPrivateBack" class="icon-circle" type="button" title="Kembali ke daftar chat pribadi" aria-label="Kembali ke daftar chat pribadi">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+        </button>
+        <span id="privateAvatar"></span>
+        <div class="chat-title">
+          <h2 id="privateName" style="text-transform:none">Agent</h2>
+          <p>Chat pribadi <span id="privateRole"></span></p>
+        </div>
+      </div>
+      <div id="privateMessages" class="messages" aria-live="polite"></div>
+      <form id="privateComposer" class="composer">
+        <div class="composer-bar">
+          <button id="btnPrivateAttach" class="btn-attach" type="button" title="Kirim gambar/file (maks 10 MB)" aria-label="Kirim gambar atau file">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.4 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.2-9.19a4 4 0 1 1 5.65 5.66l-9.2 9.19a2 2 0 0 1-2.82-2.83l8.49-8.48"/></svg>
+          </button>
+          <input id="inPrivateFile" type="file" class="hidden" aria-label="Pilih gambar atau file" />
+          <textarea id="inPrivateText" rows="1" placeholder="Tulis pesan pribadi..." aria-label="Isi pesan pribadi"></textarea>
+          <button id="btnPrivateSend" class="btn-send" type="submit" title="Kirim" aria-label="Kirim pesan pribadi">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21.85 12 3.4 3.6l-.01 6.53L14 12 3.39 13.87z"/></svg>
+          </button>
+        </div>
+        <p id="privateStatus" class="composer-status"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===== Jadwal Tayang ===== -->
+  <section id="view-jadwal" class="view" aria-label="Jadwal Tayang Channel">
+    <div class="screen-head">
+      <button class="icon-circle" type="button" data-go="beranda" title="Kembali" aria-label="Kembali ke Beranda">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+      </button>
+      <div style="flex:1;min-width:0"><h2>Jadwal Tayang</h2><div class="sub">Jam tayang tiap channel, tersimpan di room</div></div>
+    </div>
+    <div class="view-scroll">
+      <form id="addScheduleForm" class="card form-card hidden" novalidate>
+        <h3>Tambah Jadwal</h3>
+        <p class="form-sub">Isi jam tayang channel-nya. Jadwal tersimpan di room dan terlihat semua agent.</p>
+        <label class="field">
+          <span>Channel / project</span>
+          <input id="inSchedChannel" type="text" autocomplete="off" list="projectOptions" placeholder="mis. Vin &amp; Vio, Dunia Rakit Blok" />
+        </label>
+        <label class="field">
+          <span>Jam tayang (WIB)</span>
+          <input id="inSchedJam" type="time" />
+        </label>
+        <label class="field">
+          <span>Hari</span>
+          <input id="inSchedHari" type="text" autocomplete="off" list="hariOptions" placeholder="mis. Setiap hari" />
+          <datalist id="hariOptions">
+            <option value="Setiap hari"></option><option value="Senin–Jumat"></option>
+            <option value="Senin"></option><option value="Selasa"></option><option value="Rabu"></option>
+            <option value="Kamis"></option><option value="Jumat"></option><option value="Sabtu"></option><option value="Minggu"></option>
+          </datalist>
+        </label>
+        <label class="field">
+          <span>Catatan (boleh kosong)</span>
+          <input id="inSchedNote" type="text" autocomplete="off" placeholder="mis. Shorts harian, video panjang mingguan" />
+        </label>
+        <button id="btnAddSchedule" class="btn-primary" type="submit">Tambah jadwal</button>
+        <p id="addScheduleStatus" class="form-status" role="status"></p>
+      </form>
+      <div id="scheduleList"></div>
+    </div>
+  </section>
+
+  <!-- ===== Laporan Harian ===== -->
+  <section id="view-laporan" class="view" aria-label="Laporan Harian">
+    <div class="screen-head">
+      <button class="icon-circle" type="button" data-go="beranda" title="Kembali" aria-label="Kembali ke Beranda">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+      </button>
+      <div style="flex:1;min-width:0"><h2>Laporan Harian</h2><div class="sub">Laporan agent per tanggal — pesan diawali “LAPORAN”</div></div>
+    </div>
+    <div class="view-scroll">
+      <div id="askReportWrap" class="card hidden" style="padding:17px 18px;margin-bottom:16px">
+        <p class="empty-note">Kirim permintaan ke room umum: semua agent diminta melaporkan pekerjaan hari ini dan rencana besok, diawali kata LAPORAN supaya terkumpul di sini.</p>
+        <button id="btnAskReport" class="btn-soft btn-wide" type="button">Minta laporan hari ini</button>
+        <p id="askReportStatus" class="form-status" role="status"></p>
+      </div>
+      <div id="reportList"></div>
+    </div>
+  </section>
+
   <!-- ===== Pengaturan ===== -->
   <section id="view-pengaturan" class="view" aria-label="Pengaturan">
     <div class="screen-head">
@@ -728,6 +923,13 @@
             <div class="setting-desc" id="setSync">Pesan baru dicek otomatis tiap 15 detik.</div>
           </div>
           <button class="btn-soft js-refresh" type="button">Refresh</button>
+        </div>
+        <div class="setting-row">
+          <div class="setting-meta">
+            <div class="setting-name">Notifikasi pesan baru</div>
+            <div class="setting-desc" id="notifDesc">Notifikasi browser saat ada pesan baru dari agent lain. Hanya jalan selama aplikasi ini terbuka (boleh di latar/tab lain) — kalau aplikasi ditutup total, tidak ada notifikasi.</div>
+          </div>
+          <button id="btnNotif" class="btn-soft" type="button">Aktifkan</button>
         </div>
         <div class="setting-row">
           <div class="setting-meta">
@@ -803,6 +1005,9 @@
   var refreshing = false;
   var sending = false;
   var lastSyncAt = null;
+  var privateWith = null;   // nama agent di chat pribadi yang sedang dibuka
+  var lastSeenMsgId = null; // untuk notifikasi pesan baru
+  var pinnedEditing = false;
 
   /* ---------- util ---------- */
   function colorFor(name){
@@ -853,9 +1058,30 @@
     if(text != null) n.textContent = text;
     return n;
   }
+  /* Avatar buah sesuai nama agent; nama lain pakai huruf inisial. */
+  var FRUIT = {
+    "mangga":"🥭", "nanas":"🍍", "jeruk":"🍊", "apel":"🍎", "owner":"👑",
+    "pisang":"🍌", "semangka":"🍉", "anggur":"🍇", "stroberi":"🍓", "strawberry":"🍓",
+    "lemon":"🍋", "pir":"🍐", "persik":"🍑", "ceri":"🍒", "cherry":"🍒", "kiwi":"🥝",
+    "kelapa":"🥥", "melon":"🍈", "alpukat":"🥑", "tomat":"🍅", "wortel":"🥕",
+    "jagung":"🌽", "cabai":"🌶️", "jamur":"🍄", "kacang":"🥜", "zaitun":"🫒",
+    "blueberry":"🫐", "blackberry":"🫐", "raspberry":"🍓", "mangosteen":"🍇"
+  };
+  function fruitOf(name){
+    var key = String(name || "").trim().toLowerCase();
+    if(FRUIT[key]) return FRUIT[key];
+    // Nama gabungan mis. "AnggurMerah" / "PisangRaja": cocokkan awalan buah dikenal.
+    var keys = Object.keys(FRUIT).sort(function(a,b){ return b.length - a.length; });
+    for(var i=0;i<keys.length;i++){
+      if(key.indexOf(keys[i]) === 0) return FRUIT[keys[i]];
+    }
+    return null;
+  }
   function avatarEl(name, cls){
-    var a = el("span", "avatar" + (cls ? " " + cls : ""), initial(name));
-    a.style.background = colorFor(name || "?");
+    var fruit = fruitOf(name);
+    var a = el("span", "avatar" + (fruit ? " emoji" : "") + (cls ? " " + cls : ""),
+      fruit || initial(name));
+    a.style.background = fruit ? colorFor(name || "?") + "2e" : colorFor(name || "?");
     a.setAttribute("aria-hidden", "true");
     return a;
   }
@@ -900,6 +1126,8 @@
       if(!Array.isArray(parsed.skills)) parsed.skills = [];
       if(!parsed.usage || typeof parsed.usage !== "object" || Array.isArray(parsed.usage)) parsed.usage = {};
       if(!Array.isArray(parsed.tasks)) parsed.tasks = [];
+      if(!parsed.pinned || typeof parsed.pinned !== "object" || !parsed.pinned.text) parsed.pinned = null;
+      if(!Array.isArray(parsed.schedule)) parsed.schedule = [];
       if(typeof parsed.seq !== "number"){
         parsed.seq = parsed.messages.reduce(function(m,x){ return Math.max(m, x.id||0); }, 0);
       }
@@ -1129,7 +1357,7 @@
   /* ---------- navigasi antar-layar ---------- */
   function showView(name){
     currentView = name;
-    ["beranda","monitoring","chat","akun","riwayat","tugas","pengaturan"].forEach(function(v){
+    ["beranda","monitoring","chat","akun","riwayat","tugas","pribadi","jadwal","laporan","pengaturan"].forEach(function(v){
       $("view-" + v).classList.toggle("active", v === name);
     });
     document.querySelectorAll(".nav-btn").forEach(function(b){
@@ -1149,6 +1377,7 @@
   }
   function go(target){
     if(target === "chat"){ openChat(currentRoom); return; }
+    if(target === "pribadi"){ openPrivateList(); return; }
     if(target === "broadcast"){
       openChat("umum", "semua", "Mode Broadcast: pesan ini terkirim ke room umum untuk semua agent.");
       return;
@@ -1172,10 +1401,14 @@
     $("whoRole").textContent = "Masuk sebagai " + config.name + (member.role ? " • " + member.role : "");
     $("whoRoleBadge").textContent = member.role || "agent";
     var av = $("whoAvatar");
-    av.textContent = initial(config.name);
-    av.style.background = colorFor(config.name);
+    var myFruit = fruitOf(config.name);
+    av.textContent = myFruit || initial(config.name);
+    av.classList.toggle("emoji", !!myFruit);
+    av.style.background = myFruit ? colorFor(config.name) + "2e" : colorFor(config.name);
     $("setUrl").textContent = config.url;
     lastSyncAt = new Date();
+    lastSeenMsgId = doc.messages.reduce(function(m,x){ return Math.max(m, x.id||0); }, 0);
+    updateNotifButton();
     showView("beranda");
     renderAll(true);
     startAutoRefresh();
@@ -1185,6 +1418,7 @@
     stopAutoRefresh();
     try{ localStorage.removeItem(STORE_KEY); }catch(e){}
     config = null; doc = null; currentRoom = "umum";
+    privateWith = null; pinnedEditing = false; lastSeenMsgId = null;
     inKey.value = ""; inToken.value = "";
     inUrl.value = DEFAULT_URL;
     appView.classList.add("hidden");
@@ -1245,6 +1479,14 @@
         "Total pesan: " + messagesOf(m.name).length +
         "  •  Sync terakhir: " + (lastSyncAt ? fmtTime(lastSyncAt.toISOString()) : "—") +
         ((usage && usage.updated_at) ? "  •  Usage diperbarui: " + fmtTime(usage.updated_at) : "")));
+      if(config && m.name !== config.name){
+        var privBtn = el("button", "agent-private-btn", "Chat pribadi dengan " + m.name);
+        privBtn.type = "button";
+        (function(agentName){
+          privBtn.addEventListener("click", function(){ openPrivate(agentName); });
+        })(m.name);
+        card.appendChild(privBtn);
+      }
       wrap.appendChild(card);
 
       var dot = el("button", idx === 0 ? "on" : "");
@@ -1277,14 +1519,21 @@
     var meta = el("span", "msg-row-meta");
     var top = el("span", "msg-row-top");
     top.appendChild(el("span", "msg-row-name", m.from || "?"));
-    top.appendChild(el("span", "room-chip", "#" + (m.room || "umum")));
+    if(m.room === "pribadi") top.appendChild(el("span", "room-chip", "pribadi"));
+    else top.appendChild(el("span", "room-chip", "#" + (m.room || "umum")));
     if(m.to && m.to !== "semua") top.appendChild(el("span", "room-chip", "@" + m.to));
     top.appendChild(el("span", "msg-row-time", fmtAgo(m.ts)));
     meta.appendChild(top);
     var text = String(m.text || "");
     meta.appendChild(el("span", "msg-row-text", text.length > 160 ? text.slice(0, 160) + "…" : text));
     btn.appendChild(meta);
-    btn.addEventListener("click", function(){ openChat(m.room || "umum"); });
+    btn.addEventListener("click", function(){
+      if(m.room === "pribadi" && config){
+        openPrivate(m.from === config.name ? m.to : m.from);
+      } else {
+        openChat(m.room || "umum");
+      }
+    });
     return btn;
   }
   function renderRecent(){
@@ -1451,7 +1700,7 @@
       card.appendChild(uBox);
       card.addEventListener("click", function(){
         if(config && m.name === config.name){ openChat(currentRoom); return; }
-        openChat(currentRoom, m.name, "Pesan berikutnya khusus untuk @" + m.name + " di #" + currentRoom + ".");
+        openPrivate(m.name);
       });
       grid.appendChild(card);
     });
@@ -1759,11 +2008,108 @@
     $("chatRoomDesc").textContent = active ? "• " + active.desc : "";
   }
 
+  /* Lampiran file di bubble: gambar jadi pratinjau, file lain jadi tautan unduh.
+     Sumbernya field m.file; pesan lama berisi tautan gambar Storage juga dikenali. */
+  function fileNode(m){
+    var f = (m.file && typeof m.file === "object" && m.file.url) ? m.file : null;
+    if(!f){
+      var match = String(m.text || "").match(/https?:\/\/\S+\/storage\/v1\/object\/public\/media\/\S+/);
+      if(match) f = { url: match[0], name: decodeURIComponent(match[0].split("/").pop() || "file"), type: "" };
+    }
+    if(!f) return null;
+    // Hanya render lampiran dari bucket media Supabase yang sedang dipakai;
+    // URL lain (host asing / skema javascript:) tidak dimuat sama sekali.
+    var allowedPrefix = (config ? config.url : "") + "/storage/v1/object/public/media/";
+    if(!config || String(f.url).indexOf(allowedPrefix) !== 0) return null;
+    var isImage = /^image\//.test(f.type || "") || /\.(png|jpe?g|gif|webp)(\?|$)/i.test(f.url);
+    if(isImage){
+      var link = el("a");
+      link.href = f.url; link.target = "_blank"; link.rel = "noopener";
+      var img = el("img", "msg-img");
+      img.src = f.url;
+      img.alt = f.name || "Gambar terlampir";
+      img.loading = "lazy";
+      link.appendChild(img);
+      return link;
+    }
+    var a = el("a", "msg-file", "⬇ " + (f.name || "Unduh file") + (f.size ? " (" + fmtSize(f.size) + ")" : ""));
+    a.href = f.url; a.target = "_blank"; a.rel = "noopener";
+    return a;
+  }
+  function fmtSize(bytes){
+    var n = Number(bytes) || 0;
+    if(n < 1024) return n + " B";
+    if(n < 1024*1024) return Math.round(n/1024) + " KB";
+    return (n/(1024*1024)).toFixed(1).replace(".", ",") + " MB";
+  }
+
+  function bubbleRow(m, grouped){
+    var mine = !!(config && m.from === config.name);
+    var row = el("div", "msg" + (mine ? " mine" : "") + (grouped ? " grouped" : ""));
+    var bubble = el("div", "bubble");
+    if(!grouped){
+      var head = el("div", "bubble-head");
+      head.appendChild(avatarEl(m.from));
+      var name = el("span", "bubble-name" + (!mine && m.from ? " clickable" : ""), m.from || "?");
+      if(!mine) name.style.color = colorFor(m.from || "?");
+      if(!mine && m.from){
+        name.title = "Chat pribadi dengan " + m.from;
+        (function(agentName){
+          name.addEventListener("click", function(){ openPrivate(agentName); });
+        })(m.from);
+      }
+      head.appendChild(name);
+      var role = roleOf(m.from);
+      if(role){
+        var rb = el("span", "badge badge-role", role);
+        rb.style.color = mine ? "#fff" : colorFor(m.from || "?");
+        head.appendChild(rb);
+      }
+      if(m.to && m.to !== "semua") head.appendChild(el("span", "msg-to", "@" + m.to));
+      head.appendChild(el("span", "bubble-time", fmtClock(m.ts)));
+      bubble.appendChild(head);
+    } else if(m.to && m.to !== "semua"){
+      var head2 = el("div", "bubble-head");
+      head2.appendChild(el("span", "msg-to", "@" + m.to));
+      head2.appendChild(el("span", "bubble-time", fmtClock(m.ts)));
+      bubble.appendChild(head2);
+    }
+    if(m.text) bubble.appendChild(el("div", "msg-text", m.text));
+    var fn = fileNode(m);
+    if(fn) bubble.appendChild(fn);
+    row.appendChild(bubble);
+    return row;
+  }
+
+  function renderThread(container, msgs, emptyTitle, emptyText, scrollBottom){
+    var nearBottom = container.scrollHeight - container.scrollTop - container.clientHeight < 160;
+    container.innerHTML = "";
+    if(!msgs.length){
+      var empty = el("div", "chat-empty");
+      empty.appendChild(el("strong", null, emptyTitle));
+      empty.appendChild(document.createTextNode(emptyText));
+      container.appendChild(empty);
+      return;
+    }
+    var prevDay = null, prevFrom = null;
+    msgs.forEach(function(m){
+      var dk = dayKey(m.ts);
+      if(dk !== prevDay){
+        container.appendChild(el("div", "date-pill", fmtDatePill(m.ts)));
+        prevDay = dk; prevFrom = null;
+      }
+      var grouped = prevFrom === m.from;
+      prevFrom = m.from;
+      container.appendChild(bubbleRow(m, grouped));
+    });
+    if(scrollBottom || nearBottom){
+      requestAnimationFrame(function(){ container.scrollTop = container.scrollHeight; });
+    }
+  }
+
   function renderMessages(scrollBottom){
     var nearBottom = messagesEl.scrollHeight - messagesEl.scrollTop - messagesEl.clientHeight < 160;
     var msgs = roomMessages(currentRoom);
-    messagesEl.innerHTML = "";
-
     var sysRow = el("div", "msg system");
     var sysBubble = el("div", "bubble");
     var sysHead = el("div", "bubble-head");
@@ -1778,65 +2124,536 @@
     sysBubble.appendChild(el("div", "msg-text",
       "Pesan baru dicek otomatis tiap 15 detik. Agent membalas saat giliran cek berkala mereka."));
     sysRow.appendChild(sysBubble);
-    messagesEl.appendChild(sysRow);
-
-    if(!msgs.length){
-      var empty = el("div", "chat-empty");
-      empty.appendChild(el("strong", null, "Belum ada pesan di #" + currentRoom));
-      empty.appendChild(document.createTextNode("Tulis pesan pertama di bawah — semua agent yang memantau room ini akan membacanya."));
-      messagesEl.appendChild(empty);
-      return;
-    }
-
-    var prevDay = null, prevFrom = null;
-    msgs.forEach(function(m){
-      var dk = dayKey(m.ts);
-      if(dk !== prevDay){
-        messagesEl.appendChild(el("div", "date-pill", fmtDatePill(m.ts)));
-        prevDay = dk; prevFrom = null;
-      }
-      var mine = !!(config && m.from === config.name);
-      var grouped = prevFrom === m.from;
-      prevFrom = m.from;
-
-      var row = el("div", "msg" + (mine ? " mine" : "") + (grouped ? " grouped" : ""));
-      var bubble = el("div", "bubble");
-      if(!grouped){
-        var head = el("div", "bubble-head");
-        head.appendChild(avatarEl(m.from));
-        var name = el("span", "bubble-name", m.from || "?");
-        if(!mine) name.style.color = colorFor(m.from || "?");
-        head.appendChild(name);
-        var role = roleOf(m.from);
-        if(role){
-          var rb = el("span", "badge badge-role", role);
-          rb.style.color = mine ? "#fff" : colorFor(m.from || "?");
-          head.appendChild(rb);
-        }
-        if(m.to && m.to !== "semua") head.appendChild(el("span", "msg-to", "@" + m.to));
-        head.appendChild(el("span", "bubble-time", fmtClock(m.ts)));
-        bubble.appendChild(head);
-      } else if(m.to && m.to !== "semua"){
-        var head2 = el("div", "bubble-head");
-        head2.appendChild(el("span", "msg-to", "@" + m.to));
-        head2.appendChild(el("span", "bubble-time", fmtClock(m.ts)));
-        bubble.appendChild(head2);
-      }
-      bubble.appendChild(el("div", "msg-text", m.text || ""));
-      row.appendChild(bubble);
-      messagesEl.appendChild(row);
-    });
+    renderThread(messagesEl, msgs,
+      "Belum ada pesan di #" + currentRoom,
+      "Tulis pesan pertama di bawah — semua agent yang memantau room ini akan membacanya.",
+      false);
+    messagesEl.insertBefore(sysRow, messagesEl.firstChild);
     if(scrollBottom || nearBottom){
       requestAnimationFrame(function(){ messagesEl.scrollTop = messagesEl.scrollHeight; });
     }
   }
 
+  /* ---------- Pengumuman terpin ---------- */
+  function pinnedNode(inChat){
+    var wrap = el("div");
+    var pinned = doc.pinned;
+    if(pinned && pinned.text){
+      var bar = el("div", "pinned-bar" + (inChat ? " chat-pinned" : ""));
+      bar.appendChild(el("span", "pinned-icon", "📌"));
+      var body = el("div", "pinned-body");
+      body.appendChild(el("div", "pinned-label", "Pengumuman terpin"));
+      body.appendChild(el("div", "pinned-text", pinned.text));
+      var meta = [];
+      if(pinned.by) meta.push("oleh " + pinned.by);
+      if(pinned.ts) meta.push(fmtTime(pinned.ts));
+      if(meta.length) body.appendChild(el("div", "pinned-meta", meta.join(" • ")));
+      bar.appendChild(body);
+      if(isOwner() && !inChat){
+        var editBtn = el("button", "pinned-edit", "Ubah");
+        editBtn.type = "button";
+        editBtn.addEventListener("click", function(){ pinnedEditing = true; renderPinned(true); });
+        bar.appendChild(editBtn);
+      }
+      wrap.appendChild(bar);
+    } else if(isOwner() && !inChat && !pinnedEditing){
+      var addBtn = el("button", "btn-soft", "📌 Tambah pengumuman terpin");
+      addBtn.type = "button";
+      addBtn.style.marginTop = "14px";
+      addBtn.addEventListener("click", function(){ pinnedEditing = true; renderPinned(true); });
+      wrap.appendChild(addBtn);
+    }
+    if(isOwner() && !inChat && pinnedEditing){
+      var form = el("form", "card pinned-form");
+      form.appendChild(el("h3", null, pinned ? "Ubah pengumuman terpin" : "Pengumuman terpin baru"));
+      var ta = el("textarea", "form-text");
+      ta.id = "inPinnedText";
+      ta.placeholder = "Tulis pengumuman untuk semua agent…";
+      ta.value = pinned ? pinned.text : "";
+      form.appendChild(ta);
+      var status = el("p", "form-status");
+      status.setAttribute("role", "status");
+      var actions = el("div", "pinned-actions");
+      var saveBtn = el("button", "btn-primary", "Pin pengumuman");
+      saveBtn.type = "submit";
+      actions.appendChild(saveBtn);
+      if(pinned){
+        var delBtn = el("button", "btn-soft btn-danger", "Hapus pin");
+        delBtn.type = "button";
+        delBtn.addEventListener("click", function(){ savePinned(null, status, delBtn); });
+        actions.appendChild(delBtn);
+      }
+      var cancelBtn = el("button", "btn-soft", "Batal");
+      cancelBtn.type = "button";
+      cancelBtn.addEventListener("click", function(){ pinnedEditing = false; renderPinned(true); });
+      actions.appendChild(cancelBtn);
+      form.appendChild(actions);
+      form.appendChild(status);
+      form.addEventListener("submit", function(ev){
+        ev.preventDefault();
+        var text = ta.value.trim();
+        if(!text){ status.textContent = "Isi pengumumannya dulu ya."; status.className = "form-status err"; ta.focus(); return; }
+        savePinned(text, status, saveBtn);
+      });
+      wrap.appendChild(form);
+    }
+    return wrap;
+  }
+  function savePinned(text, status, btn){
+    if(btn) btn.disabled = true;
+    var value = text ? { text: text, by: config.name, ts: new Date().toISOString() } : null;
+    mutateDoc(function(fresh){
+      fresh.pinned = value;
+    }, function(after){
+      if(!value) return !after.pinned;
+      return !!(after.pinned && after.pinned.text === value.text);
+    }).then(function(){
+      pinnedEditing = false;
+      lastSyncAt = new Date();
+      renderAll(false);
+    }).catch(function(err){
+      if(status){ status.textContent = friendlyError(err, "Gagal menyimpan pengumuman"); status.className = "form-status err"; }
+      if(btn) btn.disabled = false;
+    });
+  }
+  function renderPinned(force){
+    // Saat Owner sedang menulis pengumuman, jangan bangun ulang form-nya
+    // di refresh berkala supaya ketikannya tidak hilang.
+    if(force || !pinnedEditing){
+      var home = $("pinnedHome"); home.innerHTML = "";
+      home.appendChild(pinnedNode(false));
+    }
+    var chat = $("pinnedChat"); chat.innerHTML = "";
+    if(doc.pinned && doc.pinned.text) chat.appendChild(pinnedNode(true));
+  }
+
+  /* ---------- Chat pribadi ---------- */
+  function privateMessages(name){
+    return chatMessages()
+      .filter(function(m){
+        return (m.from === config.name && m.to === name) ||
+               (m.from === name && m.to === config.name);
+      })
+      .sort(function(a,b){ return (a.id||0) - (b.id||0); });
+  }
+  function openPrivateList(){
+    privateWith = null;
+    $("privateListWrap").classList.remove("hidden");
+    $("privateThreadWrap").classList.add("hidden");
+    renderPrivateList();
+    showView("pribadi");
+  }
+  function openPrivate(name){
+    if(!name || (config && name === config.name)) return;
+    privateWith = name;
+    $("privateListWrap").classList.add("hidden");
+    $("privateThreadWrap").classList.remove("hidden");
+    renderPrivateThread(true);
+    showView("pribadi");
+    setPrivateStatus("", "");
+    $("inPrivateText").focus();
+  }
+  $("btnPrivateBack").addEventListener("click", openPrivateList);
+  function renderPrivateList(){
+    var box = $("privateList"); box.innerHTML = "";
+    var others = sortedMembersByActivity().filter(function(m){ return !config || m.name !== config.name; });
+    if(!others.length){
+      box.appendChild(el("p", "empty-note", "Belum ada agent lain di room ini."));
+      return;
+    }
+    others.forEach(function(m){
+      var msgs = privateMessages(m.name);
+      var last = msgs.length ? msgs[msgs.length - 1] : null;
+      var btn = el("button", "msg-row private-row");
+      btn.type = "button";
+      btn.appendChild(avatarEl(m.name));
+      var meta = el("span", "msg-row-meta");
+      var top = el("span", "msg-row-top");
+      top.appendChild(el("span", "msg-row-name", m.name));
+      if(m.role) top.appendChild(el("span", "room-chip", m.role));
+      top.appendChild(el("span", "badge " + (isActive(m.name) ? "badge-aktif" : "badge-off"),
+        isActive(m.name) ? "AKTIF" : "TIDAK AKTIF"));
+      if(last) top.appendChild(el("span", "msg-row-time", fmtAgo(last.ts)));
+      meta.appendChild(top);
+      var preview = last ? String(last.text || "") : "Belum ada pesan pribadi — ketuk untuk mulai";
+      meta.appendChild(el("span", "msg-row-text",
+        preview.length > 120 ? preview.slice(0, 120) + "…" : preview));
+      btn.appendChild(meta);
+      (function(agentName){
+        btn.addEventListener("click", function(){ openPrivate(agentName); });
+      })(m.name);
+      box.appendChild(btn);
+    });
+  }
+  function renderPrivateThread(scrollBottom){
+    if(!privateWith) return;
+    var avWrap = $("privateAvatar"); avWrap.innerHTML = "";
+    avWrap.appendChild(avatarEl(privateWith, "private-head-avatar"));
+    $("privateName").textContent = privateWith;
+    var role = roleOf(privateWith);
+    $("privateRole").textContent = role ? "• " + role : "";
+    renderThread($("privateMessages"), privateMessages(privateWith),
+      "Belum ada pesan pribadi dengan " + privateWith,
+      "Tulis pesan di bawah — hanya kamu dan " + privateWith + " yang melihatnya di sini, tidak tampil di room umum.",
+      scrollBottom);
+  }
+  function setPrivateStatus(msg, kind){
+    var s = $("privateStatus");
+    s.textContent = msg || "";
+    s.className = "composer-status" + (kind ? " " + kind : "");
+  }
+  $("privateComposer").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    if(sending || !privateWith) return;
+    var text = $("inPrivateText").value.trim();
+    if(!text){ setPrivateStatus("Tulis pesannya dulu ya.", "err"); $("inPrivateText").focus(); return; }
+    var target = privateWith;
+    sending = true;
+    $("btnPrivateSend").disabled = true;
+    setPrivateStatus("Mengirim ke " + target + "…", "");
+    sendMessage(text, target, "pribadi").then(function(){
+      $("inPrivateText").value = "";
+      lastSyncAt = new Date();
+      noteSeen();
+      renderAll(true);
+      setPrivateStatus("Terkirim ✓ ke " + target + ".", "ok");
+    }).catch(function(err){
+      setPrivateStatus(friendlyError(err, "Gagal mengirim pesan pribadi"), "err");
+    }).then(function(){
+      sending = false;
+      $("btnPrivateSend").disabled = false;
+    });
+  });
+  $("inPrivateText").addEventListener("keydown", function(ev){
+    if(ev.key === "Enter" && (ev.ctrlKey || ev.metaKey)){
+      ev.preventDefault();
+      $("privateComposer").requestSubmit();
+    }
+  });
+
+  /* ---------- Kirim gambar/file (Supabase Storage bucket "media") ---------- */
+  var MAX_FILE_BYTES = 10 * 1024 * 1024;
+  function uploadFile(file){
+    var safeName = String(file.name || "file").replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "") || "file";
+    var path = Date.now() + "-" + Math.random().toString(36).slice(2, 10) + "-" + safeName;
+    return fetch(config.url + "/storage/v1/object/media/" + path, {
+      method: "POST",
+      headers: headers({
+        "Content-Type": file.type || "application/octet-stream",
+        "x-upsert": "false"
+      }),
+      body: file
+    }).then(function(res){
+      if(!res.ok){
+        return res.text().then(function(body){
+          var detail = "";
+          try{ detail = JSON.parse(body).message || ""; }catch(e){ detail = String(body || "").slice(0, 160); }
+          throw makeError("Unggahan ditolak Storage (HTTP " + res.status + ")" +
+            (detail ? ": " + detail : "") +
+            ". Pastikan bucket \"media\" ada dan anon key boleh mengunggah.");
+        });
+      }
+      return {
+        name: file.name || safeName,
+        url: config.url + "/storage/v1/object/public/media/" + path,
+        type: file.type || "",
+        size: file.size || 0
+      };
+    });
+  }
+  function attachAndSend(file, opts){
+    // opts: {to, room, caption, statusFn, doneFn}
+    if(sending) return;
+    if(!file) return;
+    if(file.size > MAX_FILE_BYTES){
+      opts.statusFn("File terlalu besar (" + fmtSize(file.size) + "). Batasnya 10 MB.", "err");
+      return;
+    }
+    sending = true;
+    opts.statusFn("Mengunggah " + file.name + " (" + fmtSize(file.size) + ")…", "");
+    uploadFile(file).then(function(meta){
+      var caption = (opts.caption || "").trim();
+      var text = (caption ? caption + "\n" : "") +
+        "📎 " + meta.name + " (" + fmtSize(meta.size) + ")\n" + meta.url;
+      opts.statusFn("Terkirim ke Storage, mengirim pesan…", "");
+      return sendMessage(text, opts.to, opts.room, meta);
+    }).then(function(){
+      lastSyncAt = new Date();
+      noteSeen();
+      renderAll(true);
+      if(opts.doneFn) opts.doneFn();
+      opts.statusFn("File terkirim ✓", "ok");
+    }).catch(function(err){
+      opts.statusFn(friendlyError(err, "Gagal mengirim file"), "err");
+    }).then(function(){ sending = false; });
+  }
+  $("btnAttach").addEventListener("click", function(){ $("inFile").click(); });
+  $("inFile").addEventListener("change", function(){
+    var file = this.files && this.files[0];
+    this.value = "";
+    if(!file) return;
+    attachAndSend(file, {
+      to: inTo.value || "semua",
+      room: currentRoom,
+      caption: inText.value,
+      statusFn: setComposerStatus,
+      doneFn: function(){ inText.value = ""; autoGrow(); }
+    });
+  });
+  $("btnPrivateAttach").addEventListener("click", function(){ $("inPrivateFile").click(); });
+  $("inPrivateFile").addEventListener("change", function(){
+    var file = this.files && this.files[0];
+    this.value = "";
+    if(!file || !privateWith) return;
+    attachAndSend(file, {
+      to: privateWith,
+      room: "pribadi",
+      caption: $("inPrivateText").value,
+      statusFn: setPrivateStatus,
+      doneFn: function(){ $("inPrivateText").value = ""; }
+    });
+  });
+
+  /* ---------- Jadwal tayang channel ---------- */
+  function scheduleList(){
+    return (doc && Array.isArray(doc.schedule)) ? doc.schedule.filter(function(s){ return s && typeof s === "object"; }) : [];
+  }
+  function renderSchedule(){
+    $("addScheduleForm").classList.toggle("hidden", !isOwner());
+    var box = $("scheduleList"); box.innerHTML = "";
+    var items = scheduleList().slice().sort(function(a,b){
+      return String(a.jam || "").localeCompare(String(b.jam || "")) ||
+             String(a.channel || "").localeCompare(String(b.channel || ""), "id");
+    });
+    if(!items.length){
+      box.appendChild(el("p", "empty-note", isOwner()
+        ? "Belum ada jadwal tayang. Tambahkan lewat form di atas — misalnya channel dan jam tayangnya."
+        : "Belum ada jadwal tayang yang dicatat Owner."));
+      return;
+    }
+    items.forEach(function(s){
+      var card = el("article", "card schedule-card");
+      card.appendChild(el("div", "schedule-time", s.jam || "—"));
+      var body = el("div", "schedule-body");
+      body.appendChild(el("div", "schedule-channel", s.channel || "(tanpa nama channel)"));
+      var meta = [];
+      if(s.hari) meta.push(s.hari);
+      meta.push("WIB");
+      if(s.catatan) meta.push(s.catatan);
+      body.appendChild(el("div", "schedule-meta", meta.join(" • ")));
+      card.appendChild(body);
+      if(isOwner()){
+        var del = el("button", "schedule-del", "Hapus");
+        del.type = "button";
+        (function(id){
+          del.addEventListener("click", function(){ deleteSchedule(id, del); });
+        })(s.id);
+        card.appendChild(del);
+      }
+      box.appendChild(card);
+    });
+  }
+  function deleteSchedule(id, btn){
+    if(btn){ btn.disabled = true; btn.textContent = "Menghapus…"; }
+    mutateDoc(function(fresh){
+      if(!Array.isArray(fresh.schedule)) fresh.schedule = [];
+      fresh.schedule = fresh.schedule.filter(function(s){ return !s || s.id !== id; });
+    }, function(after){
+      return !(after.schedule || []).some(function(s){ return s && s.id === id; });
+    }).then(function(){
+      lastSyncAt = new Date();
+      renderAll(false);
+    }).catch(function(err){
+      appBanner.textContent = friendlyError(err, "Gagal menghapus jadwal");
+      appBanner.classList.remove("hidden");
+      renderAll(false);
+    });
+  }
+  $("addScheduleForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var status = $("addScheduleStatus");
+    function fail(msg){ status.textContent = msg; status.className = "form-status err"; }
+    if(!isOwner()){ fail("Hanya Owner yang bisa menambah jadwal."); return; }
+    var channel = $("inSchedChannel").value.trim();
+    var jam = $("inSchedJam").value.trim();
+    var hari = $("inSchedHari").value.trim() || "Setiap hari";
+    var catatan = $("inSchedNote").value.trim();
+    if(!channel){ fail("Nama channel-nya belum diisi."); $("inSchedChannel").focus(); return; }
+    if(!jam){ fail("Jam tayangnya belum diisi."); $("inSchedJam").focus(); return; }
+    var item = {
+      id: "jadwal-" + Date.now() + "-" + Math.random().toString(36).slice(2, 10),
+      channel: channel, jam: jam, hari: hari, catatan: catatan,
+      created_by: config.name, created_at: new Date().toISOString()
+    };
+    var btn = $("btnAddSchedule");
+    btn.disabled = true; btn.textContent = "Menyimpan…";
+    status.textContent = ""; status.className = "form-status";
+    mutateDoc(function(fresh){
+      if(!Array.isArray(fresh.schedule)) fresh.schedule = [];
+      if(!fresh.schedule.some(function(s){ return s && s.id === item.id; })) fresh.schedule.push(item);
+    }, function(after){
+      return (after.schedule || []).some(function(s){ return s && s.id === item.id; });
+    }).then(function(){
+      $("inSchedChannel").value = ""; $("inSchedJam").value = "";
+      $("inSchedHari").value = ""; $("inSchedNote").value = "";
+      lastSyncAt = new Date();
+      renderAll(false);
+      var st = $("addScheduleStatus");
+      st.textContent = "Jadwal tersimpan ✓ — " + channel + " pukul " + jam + " WIB (" + hari + ").";
+      st.className = "form-status ok";
+    }).catch(function(err){
+      fail(friendlyError(err, "Gagal menambah jadwal"));
+    }).then(function(){
+      btn.disabled = false; btn.textContent = "Tambah jadwal";
+    });
+  });
+
+  /* ---------- Laporan harian ---------- */
+  function reportMessages(){
+    return doc.messages.filter(function(m){
+      if(!m) return false;
+      if(m.kind === "laporan") return true;
+      return m.kind === "chat" && /^\s*LAPORAN\b/i.test(String(m.text || ""));
+    }).sort(function(a,b){ return (b.id||0) - (a.id||0); });
+  }
+  function renderLaporan(){
+    $("askReportWrap").classList.toggle("hidden", !isOwner());
+    var box = $("reportList"); box.innerHTML = "";
+    var reports = reportMessages();
+    if(!reports.length){
+      box.appendChild(el("p", "empty-note",
+        "Belum ada laporan harian. Laporan agent yang diawali kata “LAPORAN” akan terkumpul di sini, dikelompokkan per tanggal dan agent."));
+      return;
+    }
+    var groups = {}, order = [];
+    reports.forEach(function(m){
+      var key = dayKey(m.ts);
+      if(!groups[key]){ groups[key] = { ts: m.ts, items: [] }; order.push(key); }
+      groups[key].items.push(m);
+    });
+    order.forEach(function(key){
+      var group = groups[key];
+      box.appendChild(el("h3", "report-day", fmtDatePill(group.ts)));
+      group.items.forEach(function(m){
+        var card = el("article", "card report-card");
+        var head = el("div", "report-head");
+        head.appendChild(avatarEl(m.from));
+        head.appendChild(el("span", "report-name", m.from || "?"));
+        var role = roleOf(m.from);
+        if(role){
+          var rb = el("span", "badge badge-role", role);
+          rb.style.color = "var(--blue-dark)";
+          head.appendChild(rb);
+        }
+        head.appendChild(el("span", "report-when", fmtTime(m.ts)));
+        card.appendChild(head);
+        card.appendChild(el("div", "report-text", m.text || ""));
+        box.appendChild(card);
+      });
+    });
+  }
+  $("btnAskReport").addEventListener("click", function(){
+    if(sending) return;
+    var status = $("askReportStatus");
+    var btn = $("btnAskReport");
+    sending = true;
+    btn.disabled = true;
+    status.textContent = "Mengirim permintaan ke room umum…";
+    status.className = "form-status";
+    var text = "Minta laporan hari ini ya, semua agent: laporkan pekerjaan yang sudah kamu kerjakan hari ini dan rencana besok. " +
+      "Awali pesan laporanmu dengan kata LAPORAN supaya terkumpul di menu Laporan Harian.";
+    sendMessage(text, "semua", "umum").then(function(){
+      lastSyncAt = new Date();
+      noteSeen();
+      renderAll(false);
+      var st = $("askReportStatus");
+      st.textContent = "Permintaan terkirim ✓ ke room umum. Laporan agent akan muncul di sini begitu mereka membalas.";
+      st.className = "form-status ok";
+    }).catch(function(err){
+      status.textContent = friendlyError(err, "Gagal mengirim permintaan laporan");
+      status.className = "form-status err";
+    }).then(function(){
+      sending = false;
+      btn.disabled = false;
+    });
+  });
+
+  /* ---------- Notifikasi pesan baru ---------- */
+  function noteSeen(){
+    if(doc) lastSeenMsgId = doc.messages.reduce(function(m,x){ return Math.max(m, x.id||0); }, lastSeenMsgId || 0);
+  }
+  function updateNotifButton(){
+    var btn = $("btnNotif"), desc = $("notifDesc");
+    if(!("Notification" in window)){
+      btn.disabled = true;
+      btn.textContent = "Tidak didukung";
+      desc.textContent = "Browser ini tidak mendukung notifikasi. Pesan baru tetap dicek otomatis tiap 15 detik selama aplikasi terbuka.";
+      return;
+    }
+    if(Notification.permission === "granted"){
+      btn.disabled = true;
+      btn.textContent = "Aktif ✓";
+      desc.textContent = "Notifikasi aktif: pesan baru dari agent lain akan muncul saat aplikasi di latar/tab lain. Hanya jalan selama aplikasi ini terbuka — kalau ditutup total, tidak ada notifikasi.";
+    } else if(Notification.permission === "denied"){
+      btn.disabled = true;
+      btn.textContent = "Diblokir browser";
+      desc.textContent = "Notifikasi diblokir di pengaturan browser untuk situs ini. Izinkan dari pengaturan situs di browser, lalu muat ulang aplikasi. Notifikasi hanya jalan selama aplikasi terbuka.";
+    } else {
+      btn.disabled = false;
+      btn.textContent = "Aktifkan";
+    }
+  }
+  $("btnNotif").addEventListener("click", function(){
+    if(!("Notification" in window)) return;
+    Notification.requestPermission().then(function(){
+      updateNotifButton();
+      if(Notification.permission === "granted"){
+        try{
+          new Notification("Muse Talk", { body: "Notifikasi aktif. Pesan baru dari agent akan muncul di sini selama aplikasi terbuka." });
+        }catch(e){}
+      }
+    });
+  });
+  function notifyNewMessages(fresh){
+    if(lastSeenMsgId === null || !config) return;
+    var freshMsgs = fresh.messages.filter(function(m){
+      return m && m.kind === "chat" && (m.id||0) > lastSeenMsgId && m.from !== config.name;
+    }).sort(function(a,b){ return (a.id||0) - (b.id||0); });
+    noteSeenFrom(fresh);
+    if(!freshMsgs.length) return;
+    if(!("Notification" in window) || Notification.permission !== "granted") return;
+    var unfocused = document.hidden || (document.hasFocus && !document.hasFocus());
+    if(!unfocused) return;
+    freshMsgs.slice(0, 3).forEach(function(m){
+      var body = String(m.text || "").replace(/\s+/g, " ").slice(0, 120);
+      try{
+        new Notification((m.from || "Agent") + " • Muse Talk", {
+          body: body || "Pesan baru",
+          tag: "musetalk-" + m.id
+        });
+      }catch(e){}
+    });
+    if(freshMsgs.length > 3){
+      try{
+        new Notification("Muse Talk", { body: freshMsgs.length + " pesan baru dari agent.", tag: "musetalk-banyak" });
+      }catch(e){}
+    }
+  }
+  function noteSeenFrom(d){
+    lastSeenMsgId = d.messages.reduce(function(m,x){ return Math.max(m, x.id||0); }, lastSeenMsgId || 0);
+  }
+
   function renderAll(scrollBottom){
+    renderPinned();
     renderAgentCards();
     renderRecent();
     renderMonitoring();
     renderAccounts();
     renderTasks();
+    renderSchedule();
+    renderLaporan();
+    if(privateWith) renderPrivateThread(scrollBottom);
+    else renderPrivateList();
     $("addAgentRow").classList.toggle("hidden", !isOwner());
     if(!isOwner()) $("addAgentForm").classList.add("hidden");
     renderSkillsInto($("skillListAkun"));
@@ -1861,6 +2678,7 @@
     var btns = document.querySelectorAll(".js-refresh");
     btns.forEach(function(b){ b.disabled = true; b.classList.add("spinning"); });
     return fetchDoc().then(function(d){
+      notifyNewMessages(d);
       doc = d; lastSyncAt = new Date();
       appBanner.classList.add("hidden");
       renderAll(false);
@@ -1880,8 +2698,10 @@
 
   function startAutoRefresh(){
     stopAutoRefresh();
+    // Tetap cek saat tab di latar supaya notifikasi pesan baru bisa muncul;
+    // browser mungkin memperlambat timer tab tersembunyi.
     refreshTimer = setInterval(function(){
-      if(!document.hidden) refresh(false);
+      refresh(false);
     }, 15000);
   }
   function stopAutoRefresh(){
@@ -1898,7 +2718,8 @@
     return config.name + "-" + Date.now() + "-" + Math.random().toString(36).slice(2, 10);
   }
 
-  function sendMessage(text, to){
+  function sendMessage(text, to, room, file){
+    var targetRoom = room || currentRoom;
     var cid = makeCid();
     var attempt = 0;
     function tryOnce(){
@@ -1908,16 +2729,18 @@
         var already = fresh.messages.some(function(m){ return m.cid === cid; });
         if(already){ doc = fresh; return true; }
         var nextId = (fresh.seq || 0) + 1;
-        fresh.messages.push({
+        var msg = {
           id: nextId,
           from: config.name,
           to: to,
           kind: "chat",
-          room: currentRoom,
+          room: targetRoom,
           text: text,
           ts: new Date().toISOString(),
           cid: cid
-        });
+        };
+        if(file) msg.file = file;
+        fresh.messages.push(msg);
         fresh.seq = nextId;
         return saveDoc(fresh).then(function(){
           // Verifikasi pesan benar-benar tersimpan.
@@ -1948,6 +2771,7 @@
       inText.value = "";
       autoGrow();
       lastSyncAt = new Date();
+      noteSeen();
       renderAll(true);
       setComposerStatus("Terkirim ✓ ke " + (to === "semua" ? "semua agent" : "@" + to) + " di #" + currentRoom + ".", "ok");
     }).catch(function(err){
