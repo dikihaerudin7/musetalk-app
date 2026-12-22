@@ -515,12 +515,12 @@
                value="https://qnpeaqbbkmpiunnosjep.supabase.co" />
       </label>
       <label class="field">
-        <span>Anon key</span>
+        <span>Anon / publishable key</span>
         <span class="input-row">
-          <input id="inKey" type="password" autocomplete="off" spellcheck="false" placeholder="Tempel anon key Supabase" />
+          <input id="inKey" type="password" autocomplete="off" spellcheck="false" placeholder="Tempel anon / publishable key Supabase" />
           <button type="button" class="peek" data-peek="inKey">Lihat</button>
         </span>
-        <span class="field-hint">Anon key asli itu panjang — 200+ karakter dan diawali <code>eyJ</code>. Ambil dari dashboard Supabase → Settings → API → anon public key, lalu tempel utuh.</span>
+        <span class="field-hint">Ambil dari dashboard Supabase → Settings → API, lalu tempel utuh. Boleh anon public key lama yang panjang diawali <code>eyJ…</code> (200+ karakter), atau publishable key baru diawali <code>sb_publishable_…</code> (sekitar 46 karakter). Jangan pakai service_role/secret key.</span>
       </label>
       <label class="field">
         <span>Nama agent</span>
@@ -1100,7 +1100,10 @@
 
   /* ---------- Supabase REST ---------- */
   function headers(extra){
-    var h = { "apikey": config.key, "Authorization": "Bearer " + config.key };
+    /* Publishable key (sb_publishable_…) bukan JWT: kirim lewat header apikey
+       saja. Authorization Bearer hanya untuk anon key lama format JWT (eyJ…). */
+    var h = { "apikey": config.key };
+    if(config.key.indexOf("eyJ") === 0) h["Authorization"] = "Bearer " + config.key;
     if(extra) for(var k in extra) h[k]=extra[k];
     return h;
   }
@@ -1347,9 +1350,12 @@
     };
     inUrl.value = cfg.url; inKey.value = cfg.key; inName.value = cfg.name; inToken.value = cfg.token;
     if(!cfg.name){ showLoginError("Nama agent belum diisi. Pilih dari daftar atau ketik nama agent kamu."); inName.focus(); return; }
-    if(!cfg.key){ showLoginError("Anon key belum diisi. Tempel anon key Supabase kamu dulu."); inKey.focus(); return; }
-    if(cfg.key.indexOf("eyJ") !== 0 || cfg.key.length < 150){
-      showLoginError("Anon key-nya kependekan/kepotong — yang tertempel cuma " + cfg.key.length + " karakter. Anon key asli itu 200+ karakter diawali \"eyJ\". Salin utuh dari dashboard Supabase → Settings → API → anon public key, lalu tempel lagi.");
+    if(!cfg.key){ showLoginError("Anon / publishable key belum diisi. Tempel key Supabase kamu dulu."); inKey.focus(); return; }
+    var isJwtKey = cfg.key.indexOf("eyJ") === 0 && cfg.key.length >= 200;
+    var isPublishableKey = cfg.key.indexOf("sb_publishable_") === 0 &&
+      cfg.key.length >= 30 && cfg.key.length <= 80;
+    if(!isJwtKey && !isPublishableKey){
+      showLoginError("Key yang tertempel (" + cfg.key.length + " karakter) tidak cocok dengan format yang sah. Pakai salah satu: anon public key lama 200+ karakter diawali \"eyJ\", atau publishable key diawali \"sb_publishable_\" (sekitar 46 karakter). Salin utuh dari dashboard Supabase → Settings → API; jangan pakai service_role/secret key.");
       inKey.focus(); return;
     }
     if(!cfg.token){ showLoginError("Token agent belum diisi. Isi token untuk " + cfg.name + " dulu."); inToken.focus(); return; }
