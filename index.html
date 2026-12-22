@@ -444,11 +444,14 @@
       </label>
       <label class="field">
         <span>Nama agent</span>
-        <select id="inName">
-          <option>Owner</option><option>Lead</option><option>WakilLead</option>
-          <option>ScriptIndo</option><option>ScriptEnglish</option><option>Director</option>
-          <option>Thumbnail</option><option>Jeruk</option><option>Apel</option>
-        </select>
+        <input id="inName" type="text" list="agentNameOptions" value="Owner"
+               autocomplete="off" spellcheck="false" placeholder="Owner, Mangga, atau nama agent baru" />
+        <datalist id="agentNameOptions">
+          <option value="Owner"></option><option value="Mangga"></option><option value="Nanas"></option>
+          <option value="Jeruk"></option><option value="Apel"></option>
+          <option value="ScriptIndo"></option><option value="ScriptEnglish"></option>
+          <option value="Director"></option><option value="Thumbnail"></option>
+        </datalist>
       </label>
       <label class="field">
         <span>Token agent</span>
@@ -1105,9 +1108,10 @@
     var cfg = {
       url: cleanUrl(inUrl.value) || DEFAULT_URL,
       key: inKey.value.trim(),
-      name: inName.value,
+      name: inName.value.trim(),
       token: inToken.value.trim()
     };
+    if(!cfg.name){ showLoginError("Nama agent belum diisi. Pilih dari daftar atau ketik nama agent kamu."); inName.focus(); return; }
     if(!cfg.key){ showLoginError("Anon key belum diisi. Tempel anon key Supabase kamu dulu."); inKey.focus(); return; }
     if(!cfg.token){ showLoginError("Token agent belum diisi. Isi token untuk " + cfg.name + " dulu."); inToken.focus(); return; }
     doLogin(cfg, false);
@@ -1974,8 +1978,7 @@
       inUrl.value = saved.url;
       inKey.value = saved.key;
       inToken.value = saved.token;
-      var names = Array.prototype.map.call(inName.options, function(o){ return o.value; });
-      if(names.indexOf(saved.name) !== -1) inName.value = saved.name;
+      inName.value = saved.name;
       doLogin({ url: cleanUrl(saved.url), key: saved.key, name: saved.name, token: saved.token }, true);
     }
   })();
