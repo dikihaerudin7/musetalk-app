@@ -136,7 +136,8 @@
   .usage-label{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:rgba(255,255,255,.92)}
   .usage-label strong{font-weight:800;text-align:right}
   .usage-track{height:10px;border-radius:999px;background:rgba(255,255,255,.28);margin-top:8px;overflow:hidden}
-  .usage-fill{height:100%;border-radius:999px;background:#fff;width:0}
+  .usage-fill{height:100%;border-radius:999px;background:#fff;width:0;transition:width .5s ease}
+  .usage-sub{color:rgba(255,255,255,.85);font-size:13px;margin-top:7px}
   .agent-meta{margin-top:16px;color:rgba(255,255,255,.85);font-size:13.5px;line-height:1.6}
   .carousel-dots{display:flex;gap:7px;justify-content:center;padding:2px 0 4px}
   .carousel-dots button{width:9px;height:9px;border-radius:50%;border:0;background:#c3d2ea;padding:0}
@@ -273,6 +274,12 @@
   .account-name{font-size:17px;font-weight:900;line-height:1.2;word-break:break-word}
   .account-badges{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:8px}
   .account-last{color:var(--muted);font-size:12.5px;line-height:1.5;margin-top:10px}
+  .account-usage{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);text-align:left}
+  .account-usage .u-line{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--muted);line-height:1.45}
+  .account-usage .u-line strong{color:var(--ink);font-weight:800;text-align:right}
+  .account-usage .u-track{height:7px;border-radius:999px;background:var(--blue-soft);margin:5px 0 9px;overflow:hidden}
+  .account-usage .u-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#2f74ff,var(--blue))}
+  .account-usage .u-sub{color:var(--faint);font-size:11.5px;line-height:1.5}
   .account-card:active{transform:scale(.985)}
 
   /* Skill & laporan */
@@ -481,9 +488,7 @@
       <h2 class="section-title">Aktivitas per Agent</h2>
       <div id="agentStats" class="card"></div>
       <h2 class="section-title">Usage Weekly &amp; Token</h2>
-      <div class="card" style="padding:17px 18px">
-        <p class="empty-note">Usage weekly dan token tambahan <strong>belum dilaporkan agent</strong> ke room, jadi belum ada angka yang bisa ditampilkan di sini. Agent bisa melaporkannya lewat pesan di Group Chat atau Broadcast.</p>
-      </div>
+      <div id="usageStats" class="card"></div>
     </div>
   </section>
 
@@ -755,6 +760,7 @@
       if(!Array.isArray(parsed.members)) parsed.members = [];
       if(!Array.isArray(parsed.messages)) parsed.messages = [];
       if(!Array.isArray(parsed.skills)) parsed.skills = [];
+      if(!parsed.usage || typeof parsed.usage !== "object" || Array.isArray(parsed.usage)) parsed.usage = {};
       if(typeof parsed.seq !== "number"){
         parsed.seq = parsed.messages.reduce(function(m,x){ return Math.max(m, x.id||0); }, 0);
       }
@@ -806,6 +812,29 @@
     var last = lastMessageOf(name);
     if(!last) return false;
     return (Date.now() - new Date(last.ts).getTime()) <= 24*60*60*1000;
+  }
+  function usageOf(name){
+    if(!doc || !doc.usage || typeof doc.usage !== "object") return null;
+    var u = doc.usage[name];
+    return (u && typeof u === "object") ? u : null;
+  }
+  function pctOf(v){
+    if(v === null || v === undefined || v === "") return null;
+    var n = Number(v);
+    if(!isFinite(n)) return null;
+    return Math.max(0, Math.min(100, Math.round(n)));
+  }
+  function weeklyText(u){
+    var p = u ? pctOf(u.weekly_pct) : null;
+    return p === null ? null : p + "% • sisa " + (100 - p) + "%";
+  }
+  function extraText(u){
+    if(!u) return null;
+    var p = pctOf(u.extra_pct);
+    var parts = [];
+    if(p !== null) parts.push(p + "% terpakai");
+    if(u.extra_left) parts.push("sisa " + u.extra_left);
+    return parts.length ? parts.join(" • ") : null;
   }
   function sortedMembers(){
     var rank = { "lead":0, "wakil-lead":1, "owner":2 };
@@ -973,21 +1002,32 @@
         active ? "AKTIF" : (last ? "TIDAK AKTIF" : "BELUM AKTIF")));
       card.appendChild(top);
 
-      [["Weekly terpakai"], ["Token tambahan"]].forEach(function(pair){
+      var usage = usageOf(m.name);
+      var weeklyPct = usage ? pctOf(usage.weekly_pct) : null;
+      var extraPct = usage ? pctOf(usage.extra_pct) : null;
+      [
+        { label:"Weekly terpakai", value:weeklyText(usage), pct:weeklyPct,
+          sub:(usage && usage.weekly_reset) ? "Reset: " + usage.weekly_reset : null },
+        { label:"Token tambahan", value:extraText(usage), pct:extraPct, sub:null }
+      ].forEach(function(item){
         var row = el("div", "usage-row");
         var label = el("div", "usage-label");
-        label.appendChild(el("span", null, pair[0]));
-        label.appendChild(el("strong", null, "belum dilaporkan agent"));
+        label.appendChild(el("span", null, item.label));
+        label.appendChild(el("strong", null, item.value || "belum dilaporkan agent"));
         row.appendChild(label);
         var track = el("div", "usage-track");
-        track.appendChild(el("div", "usage-fill"));
+        var fill = el("div", "usage-fill");
+        fill.style.width = (item.pct === null ? 0 : item.pct) + "%";
+        track.appendChild(fill);
         row.appendChild(track);
+        if(item.sub) row.appendChild(el("div", "usage-sub", item.sub));
         card.appendChild(row);
       });
 
       card.appendChild(el("div", "agent-meta",
         "Total pesan: " + messagesOf(m.name).length +
-        "  •  Sync terakhir: " + (lastSyncAt ? fmtTime(lastSyncAt.toISOString()) : "—")));
+        "  •  Sync terakhir: " + (lastSyncAt ? fmtTime(lastSyncAt.toISOString()) : "—") +
+        ((usage && usage.updated_at) ? "  •  Usage diperbarui: " + fmtTime(usage.updated_at) : "")));
       wrap.appendChild(card);
 
       var dot = el("button", idx === 0 ? "on" : "");
@@ -1114,6 +1154,27 @@
         : "Belum pernah mengirim pesan"));
       agentBox.appendChild(row);
     });
+
+    var usageBox = $("usageStats"); usageBox.innerHTML = "";
+    sortedMembers().forEach(function(m){
+      var usage = usageOf(m.name);
+      var row = el("div", "bar-row");
+      var top = el("div", "bar-top");
+      top.appendChild(el("strong", null, m.name));
+      top.appendChild(el("span", "n", weeklyText(usage) ? "Weekly " + weeklyText(usage) : "belum dilaporkan agent"));
+      row.appendChild(top);
+      var track = el("div", "bar-track");
+      var fill = el("div", "bar-fill");
+      var wp = usage ? pctOf(usage.weekly_pct) : null;
+      fill.style.width = (wp === null ? 0 : wp) + "%";
+      track.appendChild(fill); row.appendChild(track);
+      var subs = [];
+      if(usage && usage.weekly_reset) subs.push("Reset: " + usage.weekly_reset);
+      if(extraText(usage)) subs.push("Token tambahan " + extraText(usage));
+      if(usage && usage.updated_at) subs.push("Usage diperbarui: " + fmtTime(usage.updated_at));
+      row.appendChild(el("div", "bar-sub", subs.length ? subs.join(" • ") : "Weekly & token tambahan belum dilaporkan agent"));
+      usageBox.appendChild(row);
+    });
   }
 
   /* ---------- render: Daftar Akun & skill ---------- */
@@ -1140,6 +1201,31 @@
       card.appendChild(el("div", "account-last",
         (last ? "Aktivitas terakhir " + fmtAgo(last.ts) : "Belum ada aktivitas") +
         " • " + messagesOf(m.name).length + " pesan"));
+      var usage = usageOf(m.name);
+      var uBox = el("div", "account-usage");
+      if(usage && (weeklyText(usage) || extraText(usage))){
+        [
+          { label:"Weekly terpakai", value:weeklyText(usage), pct:pctOf(usage.weekly_pct) },
+          { label:"Token tambahan", value:extraText(usage), pct:pctOf(usage.extra_pct) }
+        ].forEach(function(item){
+          var line = el("div", "u-line");
+          line.appendChild(el("span", null, item.label));
+          line.appendChild(el("strong", null, item.value || "belum dilaporkan agent"));
+          uBox.appendChild(line);
+          var track = el("div", "u-track");
+          var fill = el("div", "u-fill");
+          fill.style.width = (item.pct === null ? 0 : item.pct) + "%";
+          track.appendChild(fill);
+          uBox.appendChild(track);
+        });
+        var subs = [];
+        if(usage.weekly_reset) subs.push("Reset: " + usage.weekly_reset);
+        if(usage.updated_at) subs.push("Usage diperbarui: " + fmtTime(usage.updated_at));
+        if(subs.length) uBox.appendChild(el("div", "u-sub", subs.join(" • ")));
+      } else {
+        uBox.appendChild(el("div", "u-sub", "Weekly & token tambahan: belum dilaporkan agent"));
+      }
+      card.appendChild(uBox);
       card.addEventListener("click", function(){
         if(config && m.name === config.name){ openChat(currentRoom); return; }
         openChat(currentRoom, m.name, "Pesan berikutnya khusus untuk @" + m.name + " di #" + currentRoom + ".");
