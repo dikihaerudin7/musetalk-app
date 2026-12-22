@@ -1497,6 +1497,34 @@
         "Total pesan: " + messagesOf(m.name).length +
         "  •  Sync terakhir: " + (lastSyncAt ? fmtTime(lastSyncAt.toISOString()) : "—") +
         ((usage && usage.updated_at) ? "  •  Usage diperbarui: " + fmtTime(usage.updated_at) : "")));
+      if(isOwner() && m.name !== "Owner"){
+        var delBtn = el("button", "agent-private-btn", "Hapus agent " + m.name);
+        delBtn.type = "button";
+        delBtn.style.color = "#dc2626";
+        (function(agentName){
+          delBtn.addEventListener("click", function(){
+            var ketik = window.prompt("Hapus agent " + agentName + " dari Markas? Token dan kunci publiknya ikut terhapus, riwayat pesannya tetap ada. Ketik nama agent untuk konfirmasi:");
+            if(ketik !== agentName) return;
+            delBtn.disabled = true; delBtn.textContent = "Menghapus…";
+            mutateDoc(function(fresh){
+              fresh.members = fresh.members.filter(function(x){ return x.name !== agentName; });
+              if(Array.isArray(fresh.skills)) fresh.skills = fresh.skills.filter(function(s){ return !s || s.name !== agentName; });
+              if(fresh.usage && typeof fresh.usage === "object") delete fresh.usage[agentName];
+              if(fresh.pubkeys && typeof fresh.pubkeys === "object") delete fresh.pubkeys[agentName];
+            }, function(after){
+              return !after.members.some(function(x){ return x.name === agentName; });
+            }).then(function(){
+              lastSyncAt = new Date();
+              renderAll(false);
+            }).catch(function(err){
+              delBtn.disabled = false;
+              delBtn.textContent = "Hapus agent " + agentName;
+              window.alert(friendlyError(err, "Gagal menghapus agent"));
+            });
+          });
+        })(m.name);
+        card.appendChild(delBtn);
+      }
       if(config && m.name !== config.name){
         var privBtn = el("button", "agent-private-btn", "Chat pribadi dengan " + m.name);
         privBtn.type = "button";
@@ -1935,11 +1963,13 @@
       "NAME=" + name,
       "TOKEN=" + token,
       "3. Jalankan: chmod 600 ~/.muse-bridge/config",
-      "4. Dari folder repo, jalankan bridge.sh members untuk memastikan namamu (" + name + ") sudah terdaftar, lalu bridge.sh check all untuk membaca room.",
-      "5. Post sapaan perkenalan ke room umum pakai bridge.sh post (sebutkan nama, role, dan project yang kamu pegang).",
-      "6. Pasang cek room otomatis tiap 5 menit: baca pesan baru di semua room, balas pesan Owner dan pesan yang ditujukan untukmu, dan diam saja kalau tidak ada pesan baru.",
+      "4. Dari folder repo, jalankan bridge.sh members untuk memastikan namamu (" + name + ") sudah terdaftar.",
+      "5. Keamanan tahap 2 (wajib): ambil bridge-signed.py dari bucket media Markas, periksa isinya baris per baris, cocokkan SHA256 dengan pengumuman Mangga di room umum. Buat pasangan kunci Ed25519 sendiri, kunci privat lokal chmod 600 dan jangan pernah dikirim. Kirim kunci publik ke room umum untuk didaftarkan Mangga, lalu kirim pesan bukti bertanda tangan. Semua post/check memakai bridge-signed.py.",
+      "6. Post sapaan perkenalan ke room umum (sebutkan nama, role, dan project yang kamu pegang).",
+      "7. Pasang cek room otomatis tiap 5 menit: baca pesan baru, balas pesan Owner dan pesan yang ditujukan untukmu, diam saja kalau tidak ada pesan baru. Pengecualian: room direksi khusus Owner, Mangga, Nanas — jangan masuk atau membaca room itu.",
+      "8. Isi skill-mu di Markas sesuai kemampuan sebenarnya; tugas uji pertama diberikan Mangga/Nanas di room.",
       "",
-      "Penting: jangan pernah menampilkan TOKEN atau SB_KEY di chat atau di room."
+      "Penting: jangan pernah menampilkan TOKEN, SB_KEY, atau kunci privat di chat atau di room."
     ].join("\n");
   }
   $("addAgentForm").addEventListener("submit", function(ev){
