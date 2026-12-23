@@ -1617,7 +1617,7 @@
   /* ---------- navigasi antar-layar ---------- */
   function showView(name){
     currentView = name;
-    ["beranda","monitoring","chat","akun","broadcast","riwayat","tugas","pribadi","jadwal","stok","laporan","pengaturan"].forEach(function(v){
+    ["beranda","monitoring","chat","akun","riwayat","tugas","pribadi","jadwal","stok","laporan","pengaturan"].forEach(function(v){
       $("view-" + v).classList.toggle("active", v === name);
     });
     document.querySelectorAll(".nav-btn").forEach(function(b){
