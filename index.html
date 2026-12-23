@@ -505,6 +505,13 @@
   .stock-badge.ok{background:#dcfce7;color:#166534}.stock-badge.warn{background:#fef3c7;color:#92400e}
   .stock-badge.mut{background:#e2e8f0;color:#475569}.stock-badge.work{background:#dbeafe;color:#1e40af}
   .stock-note{color:#64748b;font-size:12.5px;margin-top:3px;line-height:1.45}
+
+  .unread-badge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#e11d48;color:#fff;font-size:11.5px;font-weight:800;line-height:1;vertical-align:middle}
+  .menu-item,.nav-btn{position:relative}
+  .menu-item .unread-badge{position:absolute;top:2px;right:8px}
+  .nav-btn .unread-badge{position:absolute;top:0;right:6px}
+  .room-chip-btn .unread-badge{margin-left:6px}
+  .private-row .unread-badge{margin-left:auto}
 </style>
 </head>
 <body>
@@ -1641,7 +1648,8 @@
   }
   function openChat(room, to, statusMsg){
     if(room) currentRoom = room;
-    renderRoomChips(); renderMessages(true);
+    markRead("room:"+currentRoom);
+    renderRoomChips(); renderMessages(true); updateBadges();
     showView("chat");
     if(to) inTo.value = to;
     if(statusMsg) setComposerStatus(statusMsg, "");
@@ -1680,6 +1688,10 @@
     $("setUrl").textContent = config.url;
     lastSyncAt = new Date();
     lastSeenMsgId = doc.messages.reduce(function(m,x){ return Math.max(m, x.id||0); }, 0);
+    if(!localStorage.getItem("markasRead:"+config.name)){
+      ROOMS.forEach(function(r){ markRead("room:"+r.id); });
+      (doc.members||[]).forEach(function(m){ if(m.name!==config.name) markRead("pribadi:"+m.name); });
+    }
     updateNotifButton();
     showView("beranda");
     renderAll(true);
@@ -1801,6 +1813,8 @@
     var text = String(m.text || "");
     meta.appendChild(el("span", "msg-row-text", text.length > 160 ? text.slice(0, 160) + "…" : text));
     btn.appendChild(meta);
+      var unP = unreadPrivate(m.name);
+      if(unP) btn.appendChild(el("span", "unread-badge", unP>99?"99+":String(unP)));
     btn.addEventListener("click", function(){
       if(m.room === "pribadi" && config){
         openPrivate(m.from === config.name ? m.to : m.from);
@@ -2303,10 +2317,13 @@
       btn.type = "button";
       btn.appendChild(document.createTextNode("#" + room.id + " "));
       btn.appendChild(el("span", "n", String(roomMessages(room.id).length)));
+      var un = unreadRoom(room.id);
+      if(un) btn.appendChild(el("span", "unread-badge", un>99?"99+":String(un)));
       btn.setAttribute("aria-pressed", room.id === currentRoom ? "true" : "false");
       btn.addEventListener("click", function(){
         currentRoom = room.id;
-        renderRoomChips(); renderMessages(true);
+        markRead("room:"+room.id);
+        renderRoomChips(); renderMessages(true); updateBadges();
       });
       wrap.appendChild(btn);
     });
@@ -2543,6 +2560,46 @@
     if(doc.pinned && doc.pinned.text) chat.appendChild(pinnedNode(true));
   }
 
+
+  /* ---------- badge belum dibaca ---------- */
+  function readMarks(){
+    try{ return JSON.parse(localStorage.getItem("markasRead:"+(config?config.name:""))||"{}"); }catch(e){ return {}; }
+  }
+  function markRead(key){
+    if(!config||!doc) return;
+    var marks=readMarks();
+    marks[key]=doc.messages.reduce(function(m,x){ return Math.max(m,x.id||0); },0);
+    try{ localStorage.setItem("markasRead:"+config.name,JSON.stringify(marks)); }catch(e){}
+  }
+  function unreadRoom(room){
+    if(!config||!doc) return 0;
+    var seen=readMarks()["room:"+room];
+    if(seen==null) return 0;
+    return roomMessages(room).filter(function(m){ return (m.id||0)>seen && m.from!==config.name; }).length;
+  }
+  function unreadPrivate(name){
+    if(!config||!doc) return 0;
+    var seen=readMarks()["pribadi:"+name];
+    if(seen==null) return 0;
+    return privateMessages(name).filter(function(m){ return (m.id||0)>seen && m.from===name; }).length;
+  }
+  function unreadTotal(kind){
+    if(!config||!doc) return 0;
+    if(kind==="chat") return ROOMS.reduce(function(n,r){ return n+unreadRoom(r.id); },0);
+    return (doc.members||[]).reduce(function(n,m){ return n+(m.name!==config.name?unreadPrivate(m.name):0); },0);
+  }
+  function setBadge(btn,count){
+    if(!btn) return;
+    var b=btn.querySelector(".unread-badge");
+    if(!count){ if(b) b.remove(); return; }
+    if(!b){ b=el("span","unread-badge"); btn.appendChild(b); }
+    b.textContent=count>99?"99+":String(count);
+  }
+  function updateBadges(){
+    document.querySelectorAll('.menu-item[data-go="chat"]').forEach(function(b){ setBadge(b,unreadTotal("chat")); });
+    document.querySelectorAll('.menu-item[data-go="pribadi"]').forEach(function(b){ setBadge(b,unreadTotal("pribadi")); });
+    document.querySelectorAll('.nav-btn[data-go="beranda"]').forEach(function(b){ setBadge(b,unreadTotal("chat")+unreadTotal("pribadi")); });
+  }
   /* ---------- Chat pribadi ---------- */
   function privateMessages(name){
     return chatMessages()
@@ -2562,6 +2619,7 @@
   function openPrivate(name){
     if(!name || (config && name === config.name)) return;
     privateWith = name;
+    markRead("pribadi:"+name); updateBadges();
     $("privateListWrap").classList.add("hidden");
     $("privateThreadWrap").classList.remove("hidden");
     renderPrivateThread(true);
@@ -3067,6 +3125,7 @@
     renderSchedule();
     renderStock();
     renderLaporan();
+    updateBadges();
     if(privateWith) renderPrivateThread(scrollBottom);
     else renderPrivateList();
     $("addAgentRow").classList.toggle("hidden", !isOwner());
