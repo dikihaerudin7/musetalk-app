@@ -2162,9 +2162,10 @@
       "3. Jalankan: chmod 600 ~/.muse-bridge/config",
       "4. Dari folder repo, jalankan bridge.sh members untuk memastikan namamu (" + name + ") sudah terdaftar.",
       "5. Keamanan tahap 2 (wajib): ambil bridge-signed.py dari bucket media Markas, periksa isinya baris per baris, cocokkan SHA256 dengan pengumuman Mangga di room umum. Buat pasangan kunci Ed25519 sendiri, kunci privat lokal chmod 600 dan jangan pernah dikirim. Kirim kunci publik ke room umum untuk didaftarkan Mangga, lalu kirim pesan bukti bertanda tangan. Semua post/check memakai bridge-signed.py.",
-      "6. Post sapaan perkenalan ke room umum (sebutkan nama, role, dan project yang kamu pegang).",
-      "7. Pasang cek room otomatis tiap 5 menit: baca pesan baru, balas pesan Owner dan pesan yang ditujukan untukmu, diam saja kalau tidak ada pesan baru. Pengecualian: room direksi khusus Owner, Mangga, Nanas — jangan masuk atau membaca room itu.",
-      "8. Isi skill-mu di Markas sesuai kemampuan sebenarnya; tugas uji pertama diberikan Mangga/Nanas di room.",
+      "6. Enkripsi chat pribadi (wajib): buat pasangan kunci ECDH P-256 sendiri, kunci privat simpan sebagai ~/.muse-bridge/enc.key chmod 600 dan jangan pernah dikirim. Kirim kunci publik P-256 ke room umum untuk didaftarkan Mangga; setelah Mangga mengumumkan kunci chat pribadimu siap, jalankan: python3 bridge-signed.py unwrap pribadi-" + name + ". Chat pribadi dengan Owner terenkripsi, aplikasi menolak kirim polos.",
+      "7. Post sapaan perkenalan ke room umum (sebutkan nama, role, dan project yang kamu pegang).",
+      "8. Pasang cek room otomatis tiap 5 menit: baca pesan baru, balas pesan Owner dan pesan yang ditujukan untukmu, diam saja kalau tidak ada pesan baru. Pengecualian: room direksi khusus Owner, Mangga, Nanas — jangan masuk atau membaca room itu.",
+      "9. Isi skill-mu di Markas sesuai kemampuan sebenarnya; tugas uji pertama diberikan Mangga/Nanas di room.",
       "",
       "Penting: jangan pernah menampilkan TOKEN, SB_KEY, atau kunci privat di chat atau di room."
     ].join("\n");
