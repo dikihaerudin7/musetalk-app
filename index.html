@@ -3325,31 +3325,6 @@
   })();
 })();
 
-  /* ---------- pindah kunci enkripsi antar perangkat ---------- */
-  document.addEventListener("click", function(ev){
-    if(!config) return;
-    if(ev.target && ev.target.id === "btnCopyEncKey"){
-      var saved = localStorage.getItem(encStoreKey()) || "";
-      var box = $("encKeyTransfer"); box.value = btoa(unescape(encodeURIComponent(saved)));
-      box.select();
-      if(navigator.clipboard) navigator.clipboard.writeText(box.value);
-      $("encKeyStatus").textContent = "Kunci perangkat ini tersalin. Tempel di perangkat lain, lalu tekan Pakai Kunci Ini di sana.";
-    }
-    if(ev.target && ev.target.id === "btnImportEncKey"){
-      try{
-        var raw = decodeURIComponent(escape(atob($("encKeyTransfer").value.trim())));
-        var parsed = JSON.parse(raw);
-        if(!parsed.privateJwk || !parsed.publicPem) throw new Error("format");
-        localStorage.setItem(encStoreKey(), raw);
-        localStorage.removeItem(roomKeysStoreKey());
-        roomKeys = {}; encSetupPromise = null; encSetupFor = null;
-        $("encKeyStatus").textContent = "Kunci diterima. Memuat ulang…";
-        setTimeout(function(){ location.reload(); }, 600);
-      }catch(e){
-        $("encKeyStatus").textContent = "Kunci tidak valid, periksa tempelannya.";
-      }
-    }
-  });
 </script>
 </body>
 </html>
