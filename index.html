@@ -512,6 +512,9 @@
   .nav-btn .unread-badge{position:absolute;top:0;right:6px}
   .room-chip-btn .unread-badge{margin-left:6px}
   .private-row .unread-badge{margin-left:auto}
+
+  .drive-links{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px}
+  .drive-links a{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;background:#e8f0fe;color:#1748c9;font-weight:700;font-size:13px;text-decoration:none;border:1px solid #c7dbfc}
 </style>
 </head>
 <body>
@@ -839,6 +842,12 @@
         <div style="flex:1;min-width:0"><h2>Chat Pribadi</h2><div class="sub">Pilih agent — pesan pribadi tidak tampil di room umum</div></div>
       </div>
       <div class="view-scroll">
+        <div class="drive-links" aria-label="Folder Google Drive project">
+          <a href="https://drive.google.com/drive/folders/1SnC6LC4w65PFfbS8ui_-tmcJdRElqdrA" target="_blank" rel="noopener">📁 Drive Vin &amp; Vio</a>
+          <a href="https://drive.google.com/drive/folders/1ISwfWJ79OUlQorEgmgmCNMzri6XnidZX" target="_blank" rel="noopener">📁 Drive Rakit Blok</a>
+          <a href="https://drive.google.com/drive/folders/1ZMCGAa2ZechjxE5wGqWm-KwYxniPQBYO" target="_blank" rel="noopener">📁 Drive Warung Mak Rini</a>
+          <a href="https://drive.google.com/drive/folders/1t9kpOp7Y4uYn57KhjxxEFa28HJbGUuEx" target="_blank" rel="noopener">📁 Drive Adobe Stock</a>
+        </div>
         <div id="privateList" class="msg-rows"></div>
       </div>
     </div>
