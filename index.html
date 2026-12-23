@@ -621,6 +621,10 @@
           <span class="menu-tile" style="background:linear-gradient(145deg,#f59e0b,#d97706)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span>
           <span>Jadwal Tayang</span>
         </button>
+        <button class="menu-item" type="button" data-go="stok">
+          <span class="menu-tile" style="background:linear-gradient(145deg,#0ea5e9,#0369a1)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm6 4.5v9l7-4.5z"/></svg></span>
+          <span>Stok Video</span>
+        </button>
         <button class="menu-item" type="button" data-go="laporan">
           <span class="menu-tile" style="background:linear-gradient(145deg,#e05299,#b8326e)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm8 1.5V8h4.5zM8 12h8v2H8zm0 4h8v2H8z"/></svg></span>
           <span>Laporan Harian</span>
@@ -885,6 +889,40 @@
         <p id="addScheduleStatus" class="form-status" role="status"></p>
       </form>
       <div id="scheduleList"></div>
+    </div>
+  </section>
+
+  <!-- ===== Stok Video ===== -->
+  <section id="view-stok" class="view" aria-label="Stok Video Channel">
+    <div class="screen-head">
+      <button class="icon-circle" type="button" data-go="beranda" title="Kembali" aria-label="Kembali ke Beranda">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+      </button>
+      <div style="flex:1;min-width:0"><h2>Stok Video</h2><div class="sub">Stok tiap channel, terjadwal di mana, disimpan di mana</div></div>
+    </div>
+    <div class="view-scroll">
+      <div id="stockSummary" class="stat-grid"></div>
+      <div class="card form-card">
+        <label class="field"><span>Cari / saring</span>
+          <input id="inStockSearch" type="text" autocomplete="off" placeholder="mis. Vin, terjadwal, Drive, belum" />
+        </label>
+      </div>
+      <form id="addStockForm" class="card form-card hidden" novalidate>
+        <h3>Tambah / Perbarui Stok</h3>
+        <p class="form-sub">Satu baris per channel/project. Kalau channel sama sudah ada, datanya diperbarui.</p>
+        <label class="field"><span>Channel / project</span><input id="inStockChannel" type="text" autocomplete="off" placeholder="mis. DUNIA VIN &amp; VIO" /></label>
+        <label class="field"><span>Jumlah stok siap</span><input id="inStockCount" type="number" min="0" step="1" placeholder="mis. 28" /></label>
+        <label class="field"><span>Status jadwal</span>
+          <select id="inStockStatus"><option value="terjadwal">Terjadwal</option><option value="sebagian">Sebagian terjadwal</option><option value="belum">Belum terjadwal</option><option value="produksi">Dalam produksi/revisi</option></select>
+        </label>
+        <label class="field"><span>Platform terjadwal</span><input id="inStockPlatform" type="text" autocomplete="off" placeholder="mis. YouTube Studio, Publer TikTok+Facebook" /></label>
+        <label class="field"><span>Disimpan di mana (kalau belum terjadwal)</span><input id="inStockStorage" type="text" autocomplete="off" placeholder="mis. Drive 04_Siap-Tayang" /></label>
+        <label class="field"><span>Sampai tanggal / slot terakhir</span><input id="inStockUntil" type="text" autocomplete="off" placeholder="mis. 19 Jan 2027" /></label>
+        <label class="field"><span>Catatan</span><input id="inStockNote" type="text" autocomplete="off" placeholder="mis. EP03-EP30 terjadwal harian 16.00 WIB" /></label>
+        <button id="btnAddStock" class="btn-primary" type="submit">Simpan stok</button>
+        <p id="addStockStatus" class="form-status" role="status"></p>
+      </form>
+      <div id="stockList"></div>
     </div>
   </section>
 
@@ -2766,6 +2804,86 @@
     });
   });
 
+
+  /* ---------- Stok video channel ---------- */
+  function stockList(){
+    return (doc && Array.isArray(doc.stock)) ? doc.stock.filter(function(x){ return x && typeof x === "object"; }) : [];
+  }
+  function stockStatusLabel(st){
+    return {terjadwal:"✅ Terjadwal", sebagian:"🟡 Sebagian terjadwal", belum:"⏳ Belum terjadwal", produksi:"🛠️ Produksi/revisi"}[st] || st || "-";
+  }
+  function renderStock(){
+    var form=$("addStockForm"); if(form) form.classList.toggle("hidden", !isOwner());
+    var box=$("stockList"); if(!box) return;
+    var q=(($("inStockSearch")||{}).value||"").toLowerCase().trim();
+    var items=stockList().slice().sort(function(a,b){ return String(a.channel||"").localeCompare(String(b.channel||""),"id"); });
+    var total=items.reduce(function(n,x){ return n+(parseInt(x.count,10)||0); },0);
+    var scheduled=items.filter(function(x){ return x.status==="terjadwal"||x.status==="sebagian"; }).length;
+    var low=items.filter(function(x){ return (parseInt(x.count,10)||0)<3 && x.status!=="produksi"; });
+    var sum=$("stockSummary"); sum.innerHTML="";
+    [[String(items.length),"Channel/project"],[String(total),"Total stok siap"],[String(scheduled),"Sudah terjadwal"],[String(low.length),"Stok menipis (<3)"]].forEach(function(pair){
+      var c=el("div","card stat-card"); c.appendChild(el("div","stat-num",pair[0])); c.appendChild(el("div","stat-label",pair[1])); sum.appendChild(c);
+    });
+    box.innerHTML="";
+    var shown=items.filter(function(x){
+      if(!q) return true;
+      return JSON.stringify(x).toLowerCase().indexOf(q)>=0 || stockStatusLabel(x.status).toLowerCase().indexOf(q)>=0;
+    });
+    if(!shown.length){ box.appendChild(el("p","empty-note","Belum ada data stok yang cocok.")); return; }
+    shown.forEach(function(x){
+      var card=el("article","card schedule-card");
+      card.appendChild(el("div","schedule-time",String(x.count!=null?x.count:"-")));
+      var body=el("div","schedule-body");
+      body.appendChild(el("div","schedule-channel",x.channel||"(tanpa nama)"));
+      var lines=[stockStatusLabel(x.status)];
+      if(x.platform) lines.push("Platform: "+x.platform);
+      if(x.until) lines.push("Sampai: "+x.until);
+      if(x.storage) lines.push("Simpan: "+x.storage);
+      if(x.note) lines.push(x.note);
+      if(x.updated_at) lines.push("Update: "+String(x.updated_at).slice(0,10)+(x.updated_by?" oleh "+x.updated_by:""));
+      body.appendChild(el("div","schedule-meta",lines.join(" • ")));
+      card.appendChild(body);
+      if(isOwner()){
+        var del=el("button","schedule-del","Hapus"); del.type="button";
+        (function(id){ del.addEventListener("click",function(){ deleteStock(id,del); }); })(x.id);
+        card.appendChild(del);
+      }
+      box.appendChild(card);
+    });
+  }
+  function deleteStock(id,btn){
+    if(btn){ btn.disabled=true; btn.textContent="Menghapus…"; }
+    mutateDoc(function(fresh){ if(!Array.isArray(fresh.stock)) fresh.stock=[]; fresh.stock=fresh.stock.filter(function(x){ return !x||x.id!==id; }); },
+      function(after){ return !(after.stock||[]).some(function(x){ return x&&x.id===id; }); })
+    .then(function(){ lastSyncAt=new Date(); renderAll(false); })
+    .catch(function(err){ appBanner.textContent=friendlyError(err,"Gagal menghapus stok"); appBanner.classList.remove("hidden"); renderAll(false); });
+  }
+  var stockSearchEl=$("inStockSearch");
+  if(stockSearchEl) stockSearchEl.addEventListener("input",renderStock);
+  $("addStockForm").addEventListener("submit",function(ev){
+    ev.preventDefault();
+    var status=$("addStockStatus");
+    function fail(m){ status.textContent=m; status.className="form-status err"; }
+    if(!isOwner()){ fail("Hanya Owner yang bisa mengubah stok."); return; }
+    var channel=$("inStockChannel").value.trim();
+    if(!channel){ fail("Nama channel belum diisi."); return; }
+    var item={id:"stok-"+channel.toLowerCase().replace(/[^a-z0-9]+/g,"-"),channel:channel,
+      count:parseInt($("inStockCount").value,10)||0,status:$("inStockStatus").value,
+      platform:$("inStockPlatform").value.trim(),storage:$("inStockStorage").value.trim(),
+      until:$("inStockUntil").value.trim(),note:$("inStockNote").value.trim(),
+      updated_by:config.name,updated_at:new Date().toISOString()};
+    var btn=$("btnAddStock"); btn.disabled=true; btn.textContent="Menyimpan…";
+    mutateDoc(function(fresh){
+      if(!Array.isArray(fresh.stock)) fresh.stock=[];
+      var i=fresh.stock.findIndex(function(x){ return x&&x.id===item.id; });
+      if(i>=0) fresh.stock[i]=item; else fresh.stock.push(item);
+    },function(after){ return (after.stock||[]).some(function(x){ return x&&x.id===item.id; }); })
+    .then(function(){ lastSyncAt=new Date(); renderAll(false);
+      var st=$("addStockStatus"); st.textContent="Stok tersimpan ✓ — "+channel; st.className="form-status ok"; })
+    .catch(function(err){ fail(friendlyError(err,"Gagal menyimpan stok")); })
+    .then(function(){ btn.disabled=false; btn.textContent="Simpan stok"; });
+  });
+
   /* ---------- Laporan harian ---------- */
   function reportMessages(){
     return doc.messages.filter(function(m){
@@ -2909,6 +3027,7 @@
     renderAccounts();
     renderTasks();
     renderSchedule();
+    renderStock();
     renderLaporan();
     if(privateWith) renderPrivateThread(scrollBottom);
     else renderPrivateList();
