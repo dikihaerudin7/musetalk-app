@@ -1,0 +1,23 @@
+{
+  "name": "Ruang Karyawan — Multi-Agent Command Center",
+  "short_name": "Karyawan",
+  "start_url": "./karyawan.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e9f9f1",
+  "theme_color": "#0e9f5a",
+  "icons": [
+    {
+      "src": "icon-karyawan-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-karyawan-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
