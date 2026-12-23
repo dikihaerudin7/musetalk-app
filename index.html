@@ -1776,7 +1776,8 @@
       [
         { label:"Weekly terpakai", value:weeklyText(usage), pct:weeklyPct,
           sub:(usage && usage.weekly_reset) ? "Reset: " + usage.weekly_reset : null },
-        { label:"Token tambahan", value:extraText(usage), pct:extraPct, sub:null }
+        { label:"Token tambahan", value:extraText(usage), pct:extraPct, sub:null },
+        { label:"Reset video mingguan", value:(usage && usage.video_reset) ? usage.video_reset : "belum dilaporkan", pct:null, sub:null }
       ].forEach(function(item){
         var row = el("div", "usage-row");
         var label = el("div", "usage-label");
