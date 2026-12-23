@@ -1483,7 +1483,8 @@
     return encSetupPromise;
   }
   function decryptMessage(m){
-    var key = roomKeys[m.room || "umum"];
+    var keyName = (m.enc && m.enc.roomkey) || m.room || "umum";
+    var key = roomKeys[keyName];
     if(!m.enc || !key || !subtle()) return Promise.resolve(null);
     var cacheKey = m.cid || ("id-" + m.id);
     if(decryptedCache[cacheKey] != null) return Promise.resolve(decryptedCache[cacheKey]);
@@ -2985,13 +2986,22 @@
     var encPayload = null;
     /* Room berkunci (direksi): enkripsi dulu, teks polos tidak dikirim. */
     return ensureEncryption().then(function(){
-      var key = roomKeys[targetRoom];
-      if(key && subtle()){
-        return sealPayload(key, utf8(text)).then(function(enc){ encPayload = enc; });
+      /* Chat pribadi Owner-agent memakai kunci pribadi-<NamaAgent>. */
+      var keyName = targetRoom;
+      if(targetRoom === "pribadi"){
+        var agentName = (config.name === "Owner") ? to : config.name;
+        keyName = "pribadi-" + agentName;
       }
-      /* Jangan pernah kirim polos ke room terkunci yang kuncinya belum ada. */
-      if(targetRoom === "direksi"){
-        throw makeError("Kunci room direksi belum tersedia di browser ini, pesan tidak dikirim supaya tidak bocor polos. Tunggu Mangga membungkus kunci untukmu, lalu coba lagi.");
+      var key = roomKeys[keyName];
+      if(key && subtle()){
+        return sealPayload(key, utf8(text)).then(function(enc){
+          enc.roomkey = keyName;
+          encPayload = enc;
+        });
+      }
+      /* Jangan pernah kirim polos ke room/chat terkunci yang kuncinya belum ada. */
+      if(targetRoom === "direksi" || targetRoom === "pribadi"){
+        throw makeError("Kunci enkripsi " + keyName + " belum tersedia di browser ini, pesan tidak dikirim supaya tidak bocor polos. Tunggu Mangga membungkus kunci untukmu, lalu coba lagi.");
       }
     }).then(function(){ return tryOnce(); });
     function tryOnce(){
