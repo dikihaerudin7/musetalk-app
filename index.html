@@ -646,6 +646,10 @@
           <span class="menu-tile" style="background:linear-gradient(145deg,#0ea5e9,#0369a1)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm6 4.5v9l7-4.5z"/></svg></span>
           <span>Stok Video</span>
         </button>
+        <button class="menu-item" type="button" id="menuDrive">
+          <span class="menu-tile" style="background:linear-gradient(145deg,#34a853,#fbbc04)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7.7 3h8.6L22 13l-2.9 5H4.9L2 13z"/></svg></span>
+          <span>Google Drive</span>
+        </button>
         <button class="menu-item" type="button" data-go="laporan">
           <span class="menu-tile" style="background:linear-gradient(145deg,#e05299,#b8326e)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm8 1.5V8h4.5zM8 12h8v2H8zm0 4h8v2H8z"/></svg></span>
           <span>Laporan Harian</span>
@@ -696,6 +700,12 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
       </button>
     </div>
+    <div class="drive-links" aria-label="Folder Google Drive project">
+          <a href="https://drive.google.com/drive/folders/1SnC6LC4w65PFfbS8ui_-tmcJdRElqdrA" target="_blank" rel="noopener">📁 Vin &amp; Vio</a>
+          <a href="https://drive.google.com/drive/folders/1ISwfWJ79OUlQorEgmgmCNMzri6XnidZX" target="_blank" rel="noopener">📁 Rakit Blok</a>
+          <a href="https://drive.google.com/drive/folders/1ZMCGAa2ZechjxE5wGqWm-KwYxniPQBYO" target="_blank" rel="noopener">📁 Warung Mak Rini</a>
+          <a href="https://drive.google.com/drive/folders/1t9kpOp7Y4uYn57KhjxxEFa28HJbGUuEx" target="_blank" rel="noopener">📁 Adobe Stock</a>
+        </div>
     <div id="roomChips" class="room-chips" aria-label="Pilih room"></div>
     <div id="pinnedChat"></div>
     <div id="messages" class="messages" aria-live="polite"></div>
@@ -3355,6 +3365,12 @@
       }catch(e){
         $("encKeyStatus").textContent = "Kunci tidak valid, periksa tempelannya.";
       }
+    }
+  });
+
+  document.addEventListener("click", function(ev){
+    if(ev.target && ev.target.closest && ev.target.closest("#menuDrive")){
+      window.open("https://drive.google.com/drive/my-drive", "_blank", "noopener");
     }
   });
 })();
