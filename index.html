@@ -236,6 +236,7 @@
   .msg-to{font-size:11px;font-weight:800;border-radius:999px;padding:2px 9px;background:rgba(30,94,255,.14);color:var(--blue-dark)}
   .msg.mine .msg-to{background:rgba(255,255,255,.25);color:#fff}
   .msg-text{font-size:15px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+  .msg-locked{font-size:11px;opacity:.65;margin-top:3px}
   .chat-empty{margin:auto;text-align:center;color:var(--muted);max-width:340px;line-height:1.55;font-size:14.5px;padding:22px}
   .chat-empty strong{display:block;color:var(--ink);font-size:16.5px;margin-bottom:5px}
   .composer{
@@ -1012,6 +1013,10 @@
   var privateWith = null;   // nama agent di chat pribadi yang sedang dibuka
   var lastSeenMsgId = null; // untuk notifikasi pesan baru
   var pinnedEditing = false;
+  var roomKeys = {};        // room -> Uint8Array kunci room hasil unwrap
+  var decryptedCache = {};  // cid -> teks asli pesan terenkripsi
+  var encSetupPromise = null;
+  var encSetupFor = null;
 
   /* ---------- util ---------- */
   function colorFor(name){
@@ -1296,6 +1301,199 @@
     return tryOnce();
   }
 
+  /* ---------- enkripsi room (mis. direksi) ----------
+     Skema sama dengan bridge-signed.py:
+     pesan: AES-256-CBC PKCS7 + HMAC-SHA256(key=SHA256(roomkey||"mac"), iv||ct)
+     bungkus kunci: ECDH P-256, wrap_key=SHA256(shared||"markas-roomkey-wrap"),
+     lalu AES-256-CBC + HMAC yang sama atas kunci room 32 byte. */
+  function subtle(){ return (window.crypto && crypto.subtle) ? crypto.subtle : null; }
+  function b64ToBytes(b64){
+    var bin = atob(String(b64 || ""));
+    var out = new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function bytesToB64(bytes){
+    var bin = "";
+    for(var i=0;i<bytes.length;i += 0x8000){
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    }
+    return btoa(bin);
+  }
+  function pemEncode(label, bytes){
+    var b64 = bytesToB64(bytes), lines = [];
+    for(var i=0;i<b64.length;i += 64) lines.push(b64.slice(i, i + 64));
+    return "-----BEGIN " + label + "-----\n" + lines.join("\n") + "\n-----END " + label + "-----";
+  }
+  function pemDecode(pem){
+    return b64ToBytes(String(pem || "").replace(/-----[^-]+-----/g, "").replace(/\s+/g, ""));
+  }
+  function concatBytes(a, b){
+    var out = new Uint8Array(a.length + b.length);
+    out.set(a, 0); out.set(b, a.length);
+    return out;
+  }
+  function utf8(s){ return new TextEncoder().encode(s); }
+  function sha256(bytes){
+    return subtle().digest("SHA-256", bytes).then(function(h){ return new Uint8Array(h); });
+  }
+  function macKeyFor(keyBytes){
+    return sha256(concatBytes(keyBytes, utf8("mac")));
+  }
+  function verifyMac(keyBytes, iv, ct, macB64){
+    return macKeyFor(keyBytes).then(function(mk){
+      return subtle().importKey("raw", mk, { name:"HMAC", hash:"SHA-256" }, false, ["verify"]);
+    }).then(function(k){
+      return subtle().verify("HMAC", k, b64ToBytes(macB64), concatBytes(iv, ct));
+    });
+  }
+  function signMac(keyBytes, iv, ct){
+    return macKeyFor(keyBytes).then(function(mk){
+      return subtle().importKey("raw", mk, { name:"HMAC", hash:"SHA-256" }, false, ["sign"]);
+    }).then(function(k){
+      return subtle().sign("HMAC", k, concatBytes(iv, ct));
+    }).then(function(sig){ return bytesToB64(new Uint8Array(sig)); });
+  }
+  function aesDecrypt(keyBytes, iv, ct){
+    return subtle().importKey("raw", keyBytes, { name:"AES-CBC" }, false, ["decrypt"])
+      .then(function(k){ return subtle().decrypt({ name:"AES-CBC", iv:iv }, k, ct); })
+      .then(function(pt){ return new Uint8Array(pt); });
+  }
+  function aesEncrypt(keyBytes, iv, pt){
+    return subtle().importKey("raw", keyBytes, { name:"AES-CBC" }, false, ["encrypt"])
+      .then(function(k){ return subtle().encrypt({ name:"AES-CBC", iv:iv }, k, pt); })
+      .then(function(ct){ return new Uint8Array(ct); });
+  }
+  /* Buka payload {iv,ct,mac} base64 dengan kunci 32 byte; MAC diverifikasi dulu. */
+  function openPayload(keyBytes, payload){
+    var iv = b64ToBytes(payload.iv), ct = b64ToBytes(payload.ct);
+    return verifyMac(keyBytes, iv, ct, payload.mac).then(function(ok){
+      if(!ok) throw new Error("MAC tidak cocok");
+      return aesDecrypt(keyBytes, iv, ct);
+    });
+  }
+  function sealPayload(keyBytes, plainBytes){
+    var iv = crypto.getRandomValues(new Uint8Array(16));
+    return aesEncrypt(keyBytes, iv, plainBytes).then(function(ct){
+      return signMac(keyBytes, iv, ct).then(function(mac){
+        return { v:1, alg:"AES-256-CBC+HMAC-SHA256",
+                 iv:bytesToB64(iv), ct:bytesToB64(ct), mac:mac };
+      });
+    });
+  }
+
+  function encStoreKey(){ return "markasEncKey:" + config.name; }
+  function roomKeysStoreKey(){ return "markasRoomKeys:" + config.name; }
+  function loadStoredRoomKeys(){
+    try{
+      var saved = JSON.parse(localStorage.getItem(roomKeysStoreKey()) || "{}");
+      Object.keys(saved).forEach(function(room){
+        var k = b64ToBytes(saved[room]);
+        if(k.length === 32) roomKeys[room] = k;
+      });
+    }catch(e){}
+  }
+  function storeRoomKeys(){
+    try{
+      var out = {};
+      Object.keys(roomKeys).forEach(function(room){ out[room] = bytesToB64(roomKeys[room]); });
+      localStorage.setItem(roomKeysStoreKey(), JSON.stringify(out));
+    }catch(e){}
+  }
+  /* Pasangan kunci ECDH P-256 milik browser ini; privat JWK hanya di localStorage. */
+  function ensureEncKeyPair(){
+    var saved = null;
+    try{ saved = JSON.parse(localStorage.getItem(encStoreKey()) || "null"); }catch(e){}
+    if(saved && saved.privateJwk && saved.publicPem){
+      return subtle().importKey("jwk", saved.privateJwk,
+        { name:"ECDH", namedCurve:"P-256" }, true, ["deriveBits"])
+        .then(function(priv){ return { privateKey:priv, publicPem:saved.publicPem }; })
+        .catch(function(){ return createEncKeyPair(); });
+    }
+    return createEncKeyPair();
+  }
+  function createEncKeyPair(){
+    return subtle().generateKey({ name:"ECDH", namedCurve:"P-256" }, true, ["deriveBits"])
+      .then(function(pair){
+        return Promise.all([
+          subtle().exportKey("jwk", pair.privateKey),
+          subtle().exportKey("spki", pair.publicKey)
+        ]).then(function(parts){
+          var publicPem = pemEncode("PUBLIC KEY", new Uint8Array(parts[1]));
+          try{
+            localStorage.setItem(encStoreKey(),
+              JSON.stringify({ privateJwk:parts[0], publicPem:publicPem }));
+          }catch(e){}
+          return { privateKey:pair.privateKey, publicPem:publicPem };
+        });
+      });
+  }
+  function unwrapRoomKey(privateKey, wrap){
+    return subtle().importKey("spki", pemDecode(wrap.ephemeral_pub),
+        { name:"ECDH", namedCurve:"P-256" }, false, [])
+      .then(function(ephPub){
+        return subtle().deriveBits({ name:"ECDH", public:ephPub }, privateKey, 256);
+      })
+      .then(function(secret){
+        return sha256(concatBytes(new Uint8Array(secret), utf8("markas-roomkey-wrap")));
+      })
+      .then(function(wrapKey){ return openPayload(wrapKey, wrap); });
+  }
+  /* Daftarkan kunci publik enkripsi + buka bungkus kunci room untuk login ini.
+     Dipanggil setelah login dan tiap refresh (bungkus bisa baru muncul). */
+  function ensureEncryption(){
+    if(!config || !doc || !subtle()) return Promise.resolve();
+    if(encSetupPromise && encSetupFor === config.name) return encSetupPromise;
+    var name = config.name;
+    encSetupFor = name;
+    encSetupPromise = ensureEncKeyPair().then(function(pair){
+      loadStoredRoomKeys();
+      var registered = doc.enckeys && doc.enckeys[name];
+      var chain = Promise.resolve();
+      if(registered !== pair.publicPem){
+        chain = mutateDoc(function(fresh){
+          if(!fresh.enckeys || typeof fresh.enckeys !== "object") fresh.enckeys = {};
+          fresh.enckeys[name] = pair.publicPem;
+        }, function(after){
+          return !!(after.enckeys && after.enckeys[name] === pair.publicPem);
+        });
+      }
+      return chain.then(function(){
+        var wraps = (doc.roomkey_wraps && typeof doc.roomkey_wraps === "object")
+          ? doc.roomkey_wraps : {};
+        var jobs = Object.keys(wraps).map(function(room){
+          var wrap = wraps[room] && wraps[room][name];
+          if(!wrap || roomKeys[room]) return Promise.resolve(false);
+          return unwrapRoomKey(pair.privateKey, wrap).then(function(keyBytes){
+            if(keyBytes.length !== 32) return false;
+            roomKeys[room] = keyBytes;
+            return true;
+          }).catch(function(){ return false; });
+        });
+        return Promise.all(jobs).then(function(results){
+          if(results.some(Boolean)){
+            storeRoomKeys();
+            decryptedCache = {};
+            if(config && config.name === name && doc) renderAll(false);
+          }
+        });
+      });
+    }).catch(function(){ /* enkripsi gagal: pesan tetap tampil terkunci */ })
+    .then(function(){ if(encSetupFor === name) encSetupPromise = null; });
+    return encSetupPromise;
+  }
+  function decryptMessage(m){
+    var key = roomKeys[m.room || "umum"];
+    if(!m.enc || !key || !subtle()) return Promise.resolve(null);
+    var cacheKey = m.cid || ("id-" + m.id);
+    if(decryptedCache[cacheKey] != null) return Promise.resolve(decryptedCache[cacheKey]);
+    return openPayload(key, m.enc).then(function(pt){
+      var text = new TextDecoder().decode(pt);
+      decryptedCache[cacheKey] = text;
+      return text;
+    }).catch(function(){ return null; });
+  }
+
   /* ---------- login ---------- */
   function showLoginError(msg){
     loginError.textContent = msg;
@@ -1429,6 +1627,7 @@
     updateNotifButton();
     showView("beranda");
     renderAll(true);
+    ensureEncryption();
     startAutoRefresh();
   }
 
@@ -1437,6 +1636,7 @@
     try{ localStorage.removeItem(STORE_KEY); }catch(e){}
     config = null; doc = null; currentRoom = "umum";
     privateWith = null; pinnedEditing = false; lastSeenMsgId = null;
+    roomKeys = {}; decryptedCache = {}; encSetupPromise = null; encSetupFor = null;
     inKey.value = ""; inToken.value = "";
     inUrl.value = DEFAULT_URL;
     appView.classList.add("hidden");
@@ -2124,7 +2324,16 @@
       head2.appendChild(el("span", "bubble-time", fmtClock(m.ts)));
       bubble.appendChild(head2);
     }
-    if(m.text) bubble.appendChild(el("div", "msg-text", m.text));
+    if(m.enc){
+      var encText = el("div", "msg-text", "[pesan terkunci]");
+      bubble.appendChild(encText);
+      bubble.appendChild(el("div", "msg-locked", "🔒 terenkripsi"));
+      decryptMessage(m).then(function(text){
+        if(text != null) encText.textContent = text;
+      });
+    } else if(m.text){
+      bubble.appendChild(el("div", "msg-text", m.text));
+    }
     var fn = fileNode(m);
     if(fn) bubble.appendChild(fn);
     row.appendChild(bubble);
@@ -2732,6 +2941,7 @@
       doc = d; lastSyncAt = new Date();
       appBanner.classList.add("hidden");
       renderAll(false);
+      ensureEncryption();
     }).catch(function(err){
       syncDot.classList.add("stale");
       appBanner.textContent = friendlyError(err, "Gagal memuat pesan terbaru") +
@@ -2772,6 +2982,18 @@
     var targetRoom = room || currentRoom;
     var cid = makeCid();
     var attempt = 0;
+    var encPayload = null;
+    /* Room berkunci (direksi): enkripsi dulu, teks polos tidak dikirim. */
+    return ensureEncryption().then(function(){
+      var key = roomKeys[targetRoom];
+      if(key && subtle()){
+        return sealPayload(key, utf8(text)).then(function(enc){ encPayload = enc; });
+      }
+      /* Jangan pernah kirim polos ke room terkunci yang kuncinya belum ada. */
+      if(targetRoom === "direksi"){
+        throw makeError("Kunci room direksi belum tersedia di browser ini, pesan tidak dikirim supaya tidak bocor polos. Tunggu Mangga membungkus kunci untukmu, lalu coba lagi.");
+      }
+    }).then(function(){ return tryOnce(); });
     function tryOnce(){
       attempt++;
       // Selalu baca ulang dokumen sebelum menulis, supaya pesan agent lain tidak tertimpa.
@@ -2785,10 +3007,11 @@
           to: to,
           kind: "chat",
           room: targetRoom,
-          text: text,
+          text: encPayload ? "[pesan terkunci]" : text,
           ts: new Date().toISOString(),
           cid: cid
         };
+        if(encPayload) msg.enc = encPayload;
         if(file) msg.file = file;
         fresh.messages.push(msg);
         fresh.seq = nextId;
@@ -2805,7 +3028,6 @@
         });
       });
     }
-    return tryOnce();
   }
 
   $("composer").addEventListener("submit", function(ev){
