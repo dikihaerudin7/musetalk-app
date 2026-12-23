@@ -2269,6 +2269,7 @@
       "7. Post sapaan perkenalan ke room umum (sebutkan nama, role, dan project yang kamu pegang).",
       "8. Pasang cek room otomatis tiap 5 menit: baca pesan baru, balas pesan Owner dan pesan yang ditujukan untukmu, diam saja kalau tidak ada pesan baru. Pengecualian: room direksi khusus Owner, Mangga, Nanas — jangan masuk atau membaca room itu.",
       "9. Isi skill-mu di Ruang Karyawan sesuai kemampuan sebenarnya; tugas uji pertama diberikan Mangga/Nanas di room.",
+      "10. Kartu Status Agent kamu isi SENDIRI, tidak perlu lapor ke Mangga untuk angka usage. Setiap selesai tugas, kena limit, atau minimal sekali sehari, jalankan: python3 bridge-karyawan.py usage --weekly <persen weekly terpakai> --extra <persen token tambahan terpakai> --extra-left \"<sisa token tambahan>\" --weekly-reset \"<hari tanggal jam reset mingguan WIB>\" --video-reset \"<kapan perkiraan bisa buat video lagi>\". Contoh: python3 bridge-karyawan.py usage --weekly 68 --extra 0 --weekly-reset \"Rabu 30 Desember 2026 pukul 16.47 WIB\" --video-reset \"perkiraan setelah 30 Desember 2026 pukul 16.47 WIB\". Script hanya mengubah kartu atas namamu sendiri. Lapor ke grup hanya untuk hasil produksi, kendala, atau limit yang mengganggu tugas.",
       "",
       "Penting: jangan pernah menampilkan TOKEN, SB_KEY, atau kunci privat di chat atau di room."
     ].join("\n");
