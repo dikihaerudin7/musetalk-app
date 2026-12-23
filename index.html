@@ -646,6 +646,10 @@
           <span class="menu-tile" style="background:linear-gradient(145deg,#0ea5e9,#0369a1)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm6 4.5v9l7-4.5z"/></svg></span>
           <span>Stok Video</span>
         </button>
+        <button class="menu-item" type="button" data-go="statistik">
+          <span class="menu-tile" style="background:linear-gradient(145deg,#8b5cf6,#6d28d9)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 20V10h3v10H4zm6.5 0V4h3v16h-3zM17 20v-7h3v7h-3z"/></svg></span>
+          <span>Statistik Channel</span>
+        </button>
         <button class="menu-item" type="button" id="menuDrive">
           <span class="menu-tile" style="background:linear-gradient(145deg,#34a853,#fbbc04)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7.7 3h8.6L22 13l-2.9 5H4.9L2 13z"/></svg></span>
           <span>Google Drive</span>
@@ -961,6 +965,31 @@
         <p id="addStockStatus" class="form-status" role="status"></p>
       </form>
       <div id="stockList"></div>
+    </div>
+  </section>
+
+  <!-- ===== Statistik Channel ===== -->
+  <section id="view-statistik" class="view" aria-label="Statistik Channel">
+    <div class="screen-head">
+      <button class="icon-circle" type="button" data-go="beranda" title="Kembali" aria-label="Kembali ke Beranda">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+      </button>
+      <div style="flex:1;min-width:0"><h2>Statistik Channel</h2><div class="sub">Subscriber dan views tiap channel, diisi Anggur tiap hari</div></div>
+    </div>
+    <div class="view-scroll">
+      <div id="statsSummary" class="stat-grid"></div>
+      <form id="addStatsForm" class="card form-card hidden" novalidate>
+        <h3>Tambah / Perbarui Statistik</h3>
+        <p class="form-sub">Satu baris per channel. Kalau channel sama sudah ada, datanya diperbarui.</p>
+        <label class="field"><span>Channel</span><input id="inStatsChannel" type="text" autocomplete="off" placeholder="mis. DUNIA VIN &amp; VIO" /></label>
+        <label class="field"><span>Subscriber</span><input id="inStatsSubs" type="number" min="0" step="1" placeholder="mis. 4" /></label>
+        <label class="field"><span>Total views</span><input id="inStatsViews" type="number" min="0" step="1" placeholder="mis. 3200" /></label>
+        <label class="field"><span>Views video terakhir</span><input id="inStatsLastViews" type="number" min="0" step="1" placeholder="mis. 150" /></label>
+        <label class="field"><span>Catatan</span><input id="inStatsNote" type="text" autocomplete="off" placeholder="mis. data Studio 24 Des" /></label>
+        <button id="btnAddStats" class="btn-primary" type="submit">Simpan statistik</button>
+        <p id="addStatsStatus" class="form-status" role="status"></p>
+      </form>
+      <div id="statsList"></div>
     </div>
   </section>
 
@@ -1667,7 +1696,7 @@
   /* ---------- navigasi antar-layar ---------- */
   function showView(name){
     currentView = name;
-    ["beranda","monitoring","chat","akun","riwayat","tugas","pribadi","jadwal","stok","laporan","pengaturan"].forEach(function(v){
+    ["beranda","monitoring","chat","akun","riwayat","tugas","pribadi","jadwal","stok","statistik","laporan","pengaturan"].forEach(function(v){
       $("view-" + v).classList.toggle("active", v === name);
     });
     document.querySelectorAll(".nav-btn").forEach(function(b){
@@ -3012,6 +3041,75 @@
     .then(function(){ btn.disabled=false; btn.textContent="Simpan stok"; });
   });
 
+  /* ---------- Statistik channel ---------- */
+  function statsListData(){ return (doc && Array.isArray(doc.stats)) ? doc.stats.filter(function(x){ return x && typeof x==="object"; }) : []; }
+  function renderStats(){
+    var form=$("addStatsForm"); if(form) form.classList.toggle("hidden", !isOwner());
+    var box=$("statsList"); if(!box) return;
+    var items=statsListData().slice().sort(function(a,b){ return String(a.channel||"").localeCompare(String(b.channel||""),"id"); });
+    var totSubs=items.reduce(function(n,x){ return n+(parseInt(x.subs,10)||0); },0);
+    var totViews=items.reduce(function(n,x){ return n+(parseInt(x.views,10)||0); },0);
+    var sum=$("statsSummary"); sum.innerHTML="";
+    [[String(totSubs),"Total Subscriber"],[String(totViews),"Total Views"],[String(items.length),"Channel"]].forEach(function(pair){
+      var c=el("div","card stat-card"); c.appendChild(el("div","stat-num",pair[0])); c.appendChild(el("div","stat-label",pair[1])); sum.appendChild(c);
+    });
+    box.innerHTML="";
+    if(!items.length){ box.appendChild(el("p","empty-note","Belum ada data statistik. Anggur mengisi tiap hari.")); return; }
+    var wrap=el("div","stock-table-wrap"); var table=el("table","stock-table");
+    var thead=el("thead"); var htr=el("tr");
+    ["No","Channel","Subscriber","Total Views","Views Terakhir","Update"].forEach(function(h){ htr.appendChild(el("th",null,h)); });
+    if(isOwner()) htr.appendChild(el("th",null,""));
+    thead.appendChild(htr); table.appendChild(thead);
+    var tbody=el("tbody");
+    items.forEach(function(x,i){
+      var tr=el("tr");
+      tr.appendChild(el("td",null,String(i+1)));
+      var ch=el("td"); ch.appendChild(el("div",null,x.channel||"(tanpa nama)"));
+      if(x.note) ch.appendChild(el("div","stock-note",x.note));
+      tr.appendChild(ch);
+      tr.appendChild(el("td",null,String(parseInt(x.subs,10)||0)));
+      tr.appendChild(el("td",null,String(parseInt(x.views,10)||0)));
+      tr.appendChild(el("td",null,String(parseInt(x.last_views,10)||0)));
+      tr.appendChild(el("td",null,x.updated_at?String(x.updated_at).slice(0,10)+(x.updated_by?" • "+x.updated_by:""):"-"));
+      if(isOwner()){
+        var td=el("td"); var del=el("button","schedule-del","Hapus"); del.type="button";
+        (function(id){ del.addEventListener("click",function(){ deleteStats(id,del); }); })(x.id);
+        td.appendChild(del); tr.appendChild(td);
+      }
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody); wrap.appendChild(table); box.appendChild(wrap);
+  }
+  function deleteStats(id,btn){
+    if(btn){ btn.disabled=true; btn.textContent="Menghapus…"; }
+    mutateDoc(function(fresh){ if(!Array.isArray(fresh.stats)) fresh.stats=[]; fresh.stats=fresh.stats.filter(function(x){ return !x||x.id!==id; }); },
+      function(after){ return !(after.stats||[]).some(function(x){ return x&&x.id===id; }); })
+    .then(function(){ lastSyncAt=new Date(); renderAll(false); })
+    .catch(function(err){ appBanner.textContent=friendlyError(err,"Gagal menghapus statistik"); appBanner.classList.remove("hidden"); renderAll(false); });
+  }
+  $("addStatsForm").addEventListener("submit",function(ev){
+    ev.preventDefault();
+    var status=$("addStatsStatus");
+    function fail(m){ status.textContent=m; status.className="form-status err"; }
+    if(!isOwner()){ fail("Hanya Owner yang bisa mengubah statistik."); return; }
+    var channel=$("inStatsChannel").value.trim();
+    if(!channel){ fail("Nama channel belum diisi."); return; }
+    var item={id:"stats-"+channel.toLowerCase().replace(/[^a-z0-9]+/g,"-"),channel:channel,
+      subs:parseInt($("inStatsSubs").value,10)||0,views:parseInt($("inStatsViews").value,10)||0,
+      last_views:parseInt($("inStatsLastViews").value,10)||0,note:$("inStatsNote").value.trim(),
+      updated_by:config.name,updated_at:new Date().toISOString()};
+    var btn=$("btnAddStats"); btn.disabled=true; btn.textContent="Menyimpan…";
+    mutateDoc(function(fresh){
+      if(!Array.isArray(fresh.stats)) fresh.stats=[];
+      var i=fresh.stats.findIndex(function(x){ return x&&x.id===item.id; });
+      if(i>=0) fresh.stats[i]=item; else fresh.stats.push(item);
+    },function(after){ return (after.stats||[]).some(function(x){ return x&&x.id===item.id; }); })
+    .then(function(){ lastSyncAt=new Date(); renderAll(false);
+      var st=$("addStatsStatus"); st.textContent="Statistik tersimpan ✓ — "+channel; st.className="form-status ok"; })
+    .catch(function(err){ fail(friendlyError(err,"Gagal menyimpan statistik")); })
+    .then(function(){ btn.disabled=false; btn.textContent="Simpan statistik"; });
+  });
+
   /* ---------- Laporan harian ---------- */
   function reportMessages(){
     return doc.messages.filter(function(m){
@@ -3156,6 +3254,7 @@
     renderTasks();
     renderSchedule();
     renderStock();
+    renderStats();
     renderLaporan();
     updateBadges();
     if(privateWith) renderPrivateThread(scrollBottom);
