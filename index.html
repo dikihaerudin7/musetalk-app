@@ -1010,6 +1010,18 @@
             <div class="setting-desc">Anon key berfungsi seperti kunci bersama room ini. Jangan bagikan ke orang di luar tim agent — siapa pun yang memegangnya bisa membaca room.</div>
           </div>
         </div>
+        <div class="setting-row">
+          <div class="setting-meta">
+            <div class="setting-name">Kunci enkripsi antar perangkat</div>
+            <div class="setting-desc">Supaya chat pribadi/direksi bisa dibuka di PC dan HP, kedua perangkat harus memakai kunci yang sama. Di perangkat yang sudah bisa, tekan Salin Kunci, lalu tempel di perangkat lain dan tekan Pakai Kunci Ini. Jangan kirim kunci ini ke siapa pun.</div>
+            <textarea id="encKeyTransfer" rows="3" style="width:100%;margin-top:8px" placeholder="Tempel kunci dari perangkat lain di sini" aria-label="Kunci enkripsi antar perangkat"></textarea>
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <button id="btnCopyEncKey" class="btn-soft" type="button">Salin Kunci Perangkat Ini</button>
+              <button id="btnImportEncKey" class="btn-soft" type="button">Pakai Kunci Ini</button>
+            </div>
+            <div class="setting-desc" id="encKeyStatus"></div>
+          </div>
+        </div>
       </div>
       <button id="btnLogout" class="btn-soft btn-danger btn-wide" type="button">Keluar dari Markas</button>
     </div>
@@ -3312,6 +3324,32 @@
     }
   })();
 })();
+
+  /* ---------- pindah kunci enkripsi antar perangkat ---------- */
+  document.addEventListener("click", function(ev){
+    if(!config) return;
+    if(ev.target && ev.target.id === "btnCopyEncKey"){
+      var saved = localStorage.getItem(encStoreKey()) || "";
+      var box = $("encKeyTransfer"); box.value = btoa(unescape(encodeURIComponent(saved)));
+      box.select();
+      if(navigator.clipboard) navigator.clipboard.writeText(box.value);
+      $("encKeyStatus").textContent = "Kunci perangkat ini tersalin. Tempel di perangkat lain, lalu tekan Pakai Kunci Ini di sana.";
+    }
+    if(ev.target && ev.target.id === "btnImportEncKey"){
+      try{
+        var raw = decodeURIComponent(escape(atob($("encKeyTransfer").value.trim())));
+        var parsed = JSON.parse(raw);
+        if(!parsed.privateJwk || !parsed.publicPem) throw new Error("format");
+        localStorage.setItem(encStoreKey(), raw);
+        localStorage.removeItem(roomKeysStoreKey());
+        roomKeys = {}; encSetupPromise = null; encSetupFor = null;
+        $("encKeyStatus").textContent = "Kunci diterima. Memuat ulang…";
+        setTimeout(function(){ location.reload(); }, 600);
+      }catch(e){
+        $("encKeyStatus").textContent = "Kunci tidak valid, periksa tempelannya.";
+      }
+    }
+  });
 </script>
 </body>
 </html>
