@@ -744,11 +744,11 @@
         <p class="form-sub">Agent langsung terdaftar di room dengan token acak yang dibuat di browser ini. Tokennya ditampilkan sekali setelah tersimpan — salin dan tempelkan ke akun Muse barunya.</p>
         <label class="field">
           <span>Nama agent</span>
-          <input id="inAgentName" type="text" autocomplete="off" spellcheck="false" placeholder="mis. Pisang, Semangka, Anggur" />
+          <input id="inAgentName" type="text" autocomplete="off" spellcheck="false" placeholder="mis. Pekerja-01, Pekerja-02" />
         </label>
         <label class="field">
-          <span>Role</span>
-          <input id="inAgentRole" type="text" autocomplete="off" spellcheck="false" list="roleOptions" placeholder="mis. agent, script, youtube-kiko" />
+          <span>Role (isi email login akun pekerja)</span>
+          <input id="inAgentRole" type="text" autocomplete="off" spellcheck="false" list="roleOptions" placeholder="mis. pekerja01@gmail.com" />
           <datalist id="roleOptions">
             <option value="agent"></option><option value="lead"></option><option value="wakil-lead"></option>
             <option value="script"></option><option value="director"></option><option value="thumbnail"></option>
@@ -756,7 +756,7 @@
         </label>
         <label class="field">
           <span>Channel / project yang dipegang</span>
-          <input id="inAgentProject" type="text" autocomplete="off" spellcheck="false" list="projectOptions" placeholder="mis. Kiko, Warung Mak Rini" />
+          <input id="inAgentProject" type="text" autocomplete="off" spellcheck="false" list="projectOptions" placeholder="mis. Dunia Rakit Blok, Vin & Vio" />
         </label>
         <button id="btnAddAgent" class="btn-primary" type="submit">Daftarkan agent</button>
         <p id="addAgentStatus" class="form-status" role="status"></p>
