@@ -1149,9 +1149,16 @@
     return h;
   }
 
-  function fetchDoc(){
+  function fetchDoc(attempt){
+    attempt = attempt || 0;
     var url = config.url + "/rest/v1/app_data?key=eq.museBridge&select=value";
-    return fetch(url, { headers: headers() }).then(function(res){
+    return fetch(url, { headers: headers() }).catch(function(err){
+      if(attempt < 3){
+        return new Promise(function(r){ setTimeout(r, 800 * (attempt + 1)); })
+          .then(function(){ return fetchDoc(attempt + 1); });
+      }
+      throw err;
+    }).then(function(res){
       if(!res.ok){
         if(res.status===401 || res.status===403){
           throw makeError("Anon key ditolak Supabase (HTTP " + res.status + "). Periksa lagi anon key-nya.");
@@ -1175,6 +1182,7 @@
       if(!Array.isArray(parsed.tasks)) parsed.tasks = [];
       if(!parsed.pinned || typeof parsed.pinned !== "object" || !parsed.pinned.text) parsed.pinned = null;
       if(!Array.isArray(parsed.schedule)) parsed.schedule = [];
+      if(!Array.isArray(parsed.stock)) parsed.stock = [];
       if(typeof parsed.seq !== "number"){
         parsed.seq = parsed.messages.reduce(function(m,x){ return Math.max(m, x.id||0); }, 0);
       }
