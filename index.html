@@ -3323,6 +3323,40 @@
       doLogin({ url: cleanUrl(saved.url), key: saved.key, name: saved.name, token: saved.token }, true);
     }
   })();
+
+  /* pindah kunci enkripsi antar perangkat */
+  document.addEventListener("click", function(ev){
+    if(!config || !ev.target) return;
+    if(ev.target.id === "btnCopyEncKey"){
+      $("encKeyStatus").textContent = "Menyiapkan kunci perangkat ini…";
+      ensureEncKeyPair().then(function(){
+        var saved = localStorage.getItem(encStoreKey()) || "";
+        if(!saved) throw new Error("kunci belum tersimpan");
+        var box = $("encKeyTransfer");
+        box.value = btoa(unescape(encodeURIComponent(saved)));
+        box.focus(); box.select();
+        try{ document.execCommand("copy"); }catch(e){}
+        if(navigator.clipboard) navigator.clipboard.writeText(box.value).catch(function(){});
+        $("encKeyStatus").textContent = "Kunci tampil di kotak dan tersalin. Tempel di perangkat lain, lalu tekan Pakai Kunci Ini.";
+      }).catch(function(err){
+        $("encKeyStatus").textContent = "Gagal menyiapkan kunci: " + (err && err.message ? err.message : err);
+      });
+    }
+    if(ev.target.id === "btnImportEncKey"){
+      try{
+        var raw = decodeURIComponent(escape(atob($("encKeyTransfer").value.trim())));
+        var parsed = JSON.parse(raw);
+        if(!parsed.privateJwk || !parsed.publicPem) throw new Error("format");
+        localStorage.setItem(encStoreKey(), raw);
+        localStorage.removeItem(roomKeysStoreKey());
+        roomKeys = {}; encSetupPromise = null; encSetupFor = null;
+        $("encKeyStatus").textContent = "Kunci diterima. Memuat ulang…";
+        setTimeout(function(){ location.reload(); }, 600);
+      }catch(e){
+        $("encKeyStatus").textContent = "Kunci tidak valid, periksa tempelannya.";
+      }
+    }
+  });
 })();
 
 </script>
