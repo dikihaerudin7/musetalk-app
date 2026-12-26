@@ -1585,6 +1585,134 @@
     }).catch(function(){ return null; });
   }
 
+  /* ---------- tanda tangan Ed25519 pesan Owner ----------
+     Aplikasi sebelumnya tidak menandatangani pesan sama sekali, jadi pesan
+     Owner dari aplikasi selalu "belum bertanda tangan" bagi pekerja.
+     Skema sama dengan bridge-karyawan.py: tanda tangan atas
+     cid|from|room|to|ts|text (text diganti enc.ct bila terenkripsi).
+     Kunci privat (seed 32 byte) hanya di localStorage browser ini;
+     kunci publik didaftarkan ke doc.pubkeys.Owner. Hanya Owner yang
+     ditandatangani dari aplikasi; agent lain tetap lewat script mereka
+     supaya kunci publik terdaftar mereka tidak tertimpa. */
+  var signSetupPromise = null, signSetupFor = null, signKeyCache = null;
+  var ED_P = (1n << 255n) - 19n;
+  var ED_L = (1n << 252n) + 27742317777372353535851937790883648493n;
+  function edMod(x){ var r = x % ED_P; return r < 0n ? r + ED_P : r; }
+  function edPow(x, e){
+    var r = 1n, b = edMod(x);
+    while(e > 0n){ if(e & 1n) r = edMod(r * b); b = edMod(b * b); e >>= 1n; }
+    return r;
+  }
+  function edInv(x){ return edPow(x, ED_P - 2n); }
+  var ED_D = edMod(-121665n * edInv(121666n));
+  var ED_I = edPow(2n, (ED_P - 1n) / 4n);
+  function edXRecover(y){
+    var xx = edMod((y * y - 1n) * edInv(ED_D * y * y + 1n));
+    var x = edPow(xx, (ED_P + 3n) / 8n);
+    if(edMod(x * x - xx) !== 0n) x = edMod(x * ED_I);
+    if(x & 1n) x = ED_P - x;
+    return x;
+  }
+  var ED_BY = edMod(4n * edInv(5n));
+  var ED_B = [edXRecover(ED_BY), ED_BY];
+  function edAdd(P, Q){
+    var t = edMod(ED_D * P[0] * Q[0] * P[1] * Q[1]);
+    return [edMod((P[0] * Q[1] + Q[0] * P[1]) * edInv(1n + t)),
+            edMod((P[1] * Q[1] + P[0] * Q[0]) * edInv(1n - t))];
+  }
+  function edScalarmult(P, e){
+    var Q = [0n, 1n], cur = P;
+    while(e > 0n){
+      if(e & 1n) Q = edAdd(Q, cur);
+      cur = edAdd(cur, cur);
+      e >>= 1n;
+    }
+    return Q;
+  }
+  function bytesToIntLE(bytes){
+    var n = 0n;
+    for(var i = bytes.length - 1; i >= 0; i--) n = (n << 8n) | BigInt(bytes[i]);
+    return n;
+  }
+  function intToBytesLE(n, len){
+    var out = new Uint8Array(len);
+    for(var i = 0; i < len; i++){ out[i] = Number(n & 255n); n >>= 8n; }
+    return out;
+  }
+  function edEncodePoint(P){
+    var out = intToBytesLE(P[1], 32);
+    if(P[0] & 1n) out[31] |= 128;
+    return out;
+  }
+  function sha512(bytes){
+    return subtle().digest("SHA-512", bytes).then(function(h){ return new Uint8Array(h); });
+  }
+  function signStoreKey(){ return "markasSignKey:" + config.name; }
+  function loadSignSeed(){
+    try{
+      var saved = localStorage.getItem(signStoreKey());
+      if(saved){
+        var seed = b64ToBytes(saved);
+        if(seed.length === 32) return seed;
+      }
+    }catch(e){}
+    var fresh = crypto.getRandomValues(new Uint8Array(32));
+    try{ localStorage.setItem(signStoreKey(), bytesToB64(fresh)); }catch(e){}
+    return fresh;
+  }
+  /* Turunkan pasangan kunci dari seed tersimpan (RFC 8032). */
+  function deriveSignKey(){
+    if(signKeyCache && signKeyCache.forName === config.name) return Promise.resolve(signKeyCache);
+    var seed = loadSignSeed();
+    return sha512(seed).then(function(h){
+      var aBytes = h.slice(0, 32);
+      aBytes[0] &= 248; aBytes[31] &= 63; aBytes[31] |= 64;
+      var a = bytesToIntLE(aBytes);
+      var pubBytes = edEncodePoint(edScalarmult(ED_B, a));
+      var spki = concatBytes(b64ToBytes("MCowBQYDK2VwAyEA"), pubBytes);
+      signKeyCache = { forName:config.name, seed:seed, a:a, prefix:h.slice(32),
+                       pubBytes:pubBytes, publicPem:pemEncode("PUBLIC KEY", spki) };
+      return signKeyCache;
+    });
+  }
+  /* Daftarkan kunci publik Owner ke doc.pubkeys supaya pekerja bisa
+     memverifikasi. Dipanggil setelah login, tiap refresh, dan sebelum kirim. */
+  function ensureSigning(){
+    if(!config || !doc || !subtle() || config.name !== "Owner") return Promise.resolve();
+    if(signSetupPromise && signSetupFor === config.name) return signSetupPromise;
+    var name = config.name;
+    signSetupFor = name;
+    signSetupPromise = deriveSignKey().then(function(key){
+      var registered = doc.pubkeys && doc.pubkeys[name];
+      if(registered === key.publicPem) return null;
+      return mutateDoc(function(fresh){
+        if(!fresh.pubkeys || typeof fresh.pubkeys !== "object") fresh.pubkeys = {};
+        fresh.pubkeys[name] = key.publicPem;
+      }, function(after){
+        return !!(after.pubkeys && after.pubkeys[name] === key.publicPem);
+      });
+    }).catch(function(){ /* gagal daftar: dicoba lagi saat kirim pesan */ })
+    .then(function(){ if(signSetupFor === name) signSetupPromise = null; });
+    return signSetupPromise;
+  }
+  function signOwnerMessage(msg){
+    if(!config || config.name !== "Owner") return Promise.resolve(msg);
+    if(!subtle()) throw makeError("Browser ini tidak mendukung tanda tangan pesan, pesan tidak dikirim supaya tidak terkirim tanpa tanda tangan.");
+    return ensureSigning().then(deriveSignKey).then(function(key){
+      var body = (msg.enc && msg.enc.ct) ? msg.enc.ct : msg.text;
+      var payload = utf8([msg.cid, msg.from, msg.room, msg.to, msg.ts, body].join("|"));
+      return sha512(concatBytes(key.prefix, payload)).then(function(hr){
+        var r = bytesToIntLE(hr) % ED_L;
+        var rEnc = edEncodePoint(edScalarmult(ED_B, r));
+        return sha512(concatBytes(concatBytes(rEnc, key.pubBytes), payload)).then(function(hk){
+          var s = (r + (bytesToIntLE(hk) % ED_L) * key.a) % ED_L;
+          msg.sig = bytesToB64(concatBytes(rEnc, intToBytesLE(s, 32)));
+          return msg;
+        });
+      });
+    });
+  }
+
   /* ---------- login ---------- */
   function showLoginError(msg){
     loginError.textContent = msg;
@@ -1724,6 +1852,7 @@
     showView("beranda");
     renderAll(true);
     ensureEncryption();
+    ensureSigning();
     startAutoRefresh();
   }
 
@@ -1733,6 +1862,7 @@
     config = null; doc = null; currentRoom = "umum";
     privateWith = null; pinnedEditing = false; lastSeenMsgId = null;
     roomKeys = {}; decryptedCache = {}; encSetupPromise = null; encSetupFor = null;
+    signSetupPromise = null; signSetupFor = null; signKeyCache = null;
     inKey.value = ""; inToken.value = "";
     inUrl.value = DEFAULT_URL;
     appView.classList.add("hidden");
@@ -3187,6 +3317,7 @@
       appBanner.classList.add("hidden");
       renderAll(false);
       ensureEncryption();
+      ensureSigning();
     }).catch(function(err){
       syncDot.classList.add("stale");
       appBanner.textContent = friendlyError(err, "Gagal memuat pesan terbaru") +
@@ -3267,6 +3398,7 @@
         };
         if(encPayload) msg.enc = encPayload;
         if(file) msg.file = file;
+        return signOwnerMessage(msg).then(function(){
         fresh.messages.push(msg);
         fresh.seq = nextId;
         return saveDoc(fresh).then(function(){
@@ -3279,6 +3411,7 @@
             }
             return tryOnce();
           });
+        });
         });
       });
     }
